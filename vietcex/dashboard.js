@@ -1,9 +1,10 @@
 import { S } from "./state.js";
 import { el, btn, pageHead } from "./util.js";
-import { hint } from "./product.js";
+import { hint, disclosure } from "./product.js";
 import { PUBLIC, release } from "./mode.js";
 import { bySeverity, byPriority, pill, panel, table, lifecycle, laneChip, stackBar, legend, countRows, activity, outcomeChip, OUTCOME, twinEvidenceParts } from "./ui.js";
-function startHere(go, openCase) {
+function startHere(m, go, openCase) {
+  const title = (id) => (m.cases.find((c) => c.id === id) || {}).title || id;
   const box = panel("Start here", "A public demonstration on a fictional exchange, VietCEX. All data is synthetic, and nothing here can be changed.");
   const row = el("div", "vx-row");
   row.append(
@@ -15,9 +16,9 @@ function startHere(go, openCase) {
   box.appendChild(el("h3", "vx-h3", "Guided demos"));
   const ul = el("ul", "vx-plain-list");
   [
-    ["An unsigned deployment opens a route to the hot wallet", () => openCase("SOC-VN-01")],
-    ["Customer identity data leaving the Vietnam zone", () => openCase("SOC-VN-02")],
-    ["A busy but harmless day: 47 alerts, nothing to contain", () => openCase("SOC-VN-06")],
+    [`${title("SOC-VN-01")}: an AI tool's access opens a route to the hot wallet`, () => openCase("SOC-VN-01")],
+    [`${title("SOC-VN-02")}: customer identity data leaving the Vietnam zone`, () => openCase("SOC-VN-02")],
+    [`${title("SOC-VN-06")}: a busy but harmless day, nothing to contain`, () => openCase("SOC-VN-06")],
     ["The digital twin: where each reference attack enters and what it targets", () => go({ view: "twins" })],
     ["The guards and their self-tests", () => go({ view: "controls" })],
   ].forEach(([words, open]) => { const li = el("li"); li.appendChild(btn(words, "vx-btn vx-btn-quiet", open)); ul.appendChild(li); });
@@ -29,6 +30,72 @@ function startHere(go, openCase) {
   });
   return box;
 }
+const GUIDE_KEY = "vx-ciso-guide";
+function cisoGuide(m, go, openCase) {
+  const k = m.metrics;
+  const first = byPriority(m.cases.filter((c) => !c.benign))[0];
+  let open = true;
+  try { open = localStorage.getItem(GUIDE_KEY) !== "closed"; } catch (_) {  }
+  const box = el("section", "vx-work-panel vx-ciso-guide");
+  const d = el("details", "vx-guide");
+  d.open = open;
+  d.appendChild(el("summary", "vx-h2", "How to use this workspace"));
+  d.addEventListener("toggle", () => { try { localStorage.setItem(GUIDE_KEY, d.open ? "open" : "closed"); } catch (_) {  } });
+  const body = el("div", "vx-guide-body");
+  body.appendChild(el("p", "vx-small vx-muted", "This workspace is where you decide: which incident comes first, which response to approve, who owns each weakness, and where the exchange is still exposed. The pages below do the gathering; each one ends in a decision that is yours."));
+  body.appendChild(el("h3", "vx-h3", "Your first ten minutes"));
+  const steps = el("ol", "vx-steps");
+  const step = (title, words, label, open) => {
+    const li = el("li");
+    li.append(el("strong", null, title), el("p", "vx-small", words));
+    if (label) li.appendChild(btn(label, "vx-btn vx-btn-quiet", open));
+    steps.appendChild(li);
+  };
+  step("Clear the decisions waiting on you",
+    `${k.decisions_waiting} now: ${k.pending_approvals} response(s) to sign and ${k.unassigned_incidents} incident(s) with no accountable team. Assign each incident an owner, then sign or return each proposed response.${PUBLIC ? " Signing and assigning are switched off in this public demo; the pages show where they would be." : ""}`,
+    "Open the Response center →", () => go({ view: "response" }));
+  if (first) step("Open the top incident and follow its seven steps",
+    `Incidents are ordered by a fixed rule you can inspect. Start with "${first.title}". Its steps run Sense (what was seen, and where you are blind), Collapse, Connect (how it could reach funds or data), Weigh, Ask (which missing fact would change the response), Act (the exact change you would approve) and Prove (how you know it worked).`,
+    `Open ${first.id} →`, () => openCase(first.id));
+  step("Give every critical weakness an owner",
+    `${k.open_findings} open vulnerabilities, ${k.critical_findings} critical. Some come from incidents, some from the digital twin. A weakness closes only when the verification named on it passes, not when a fix is announced.`,
+    "Open Vulnerabilities →", () => go({ view: "findings" }));
+  step("See where the exchange is still exposed",
+    `The digital twin replays ${k.simulations} documented exchange attacks against a model of VietCEX. It shows which ones a control stops in the model, which need a guard that is built but not yet connected (${k.twin_new_guard_refused_input}), and which nothing covers (${k.twin_not_covered}). These are simulations, not tests of your deployed systems.`,
+    "Open the Digital twin →", () => go({ view: "twins" }));
+  step("Check what the guards and the engine can be trusted for",
+    "Controls lists each guard, what it checks and its self-tests. Assurance lists the proofs and fitted models behind the engine, and says plainly where there is none.",
+    "Open Controls →", () => go({ view: "controls" }));
+  body.appendChild(steps);
+  body.appendChild(el("h3", "vx-h3", "What each workspace is for"));
+  const row = (name, use, decide, view) => {
+    const b = btn(`Open ${name}`, "vx-btn vx-btn-quiet", () => go({ view }));
+    return [el("strong", null, name), use, decide, b];
+  };
+  body.appendChild(table(["Workspace", "Use it to", "What you decide there", ""], [
+    row("Incidents", "Follow each active incident from the first signal to verified containment, with the evidence for every claim.", "Which incident comes first; what evidence you still need.", "incidents"),
+    row("Vulnerabilities", "Track open weaknesses found in incidents and in the digital twin, with the fix and the test that closes each.", "Who owns each fix and what counts as done.", "findings"),
+    row("Digital twin", "See how documented exchange attacks would travel through VietCEX: way in, the control that meets them, the asset they aim at.", "Which coverage gaps to fund next.", "twins"),
+    row("Controls", "See each guard, what it checks, where it acts in an incident and its self-tests.", "Which guards to connect to production feeds.", "controls"),
+    row("Assurance", "See the proofs and fitted models behind the engine, and their limits.", "How much weight to put on each engine number.", "assurance"),
+    row("Response center", "See every proposed, approved, executed and verified response in one place.", "Sign, return or hold each response.", "response"),
+    row("Product manual", "Look up a term, how the product works, and the evidence and limits of this demo.", "Nothing: it is the reference.", "manual"),
+  ]));
+  body.appendChild(el("h3", "vx-h3", "How to read the numbers"));
+  const read = el("ul", "vx-list vx-small");
+  [
+    "Every number on this page opens the list behind it.",
+    "Containment has four separate states: proposed, approved, executed and verified. Only verified means the change was made and checked. An approval never runs a change by itself.",
+    "Priority orders incidents by an inspectable rule; severity grades how urgently a weakness should be fixed. They answer different questions.",
+    "Each claim says where it comes from: observed in incident evidence, computed by the engine, modeled in the digital twin, or recorded by a person.",
+    "\"Needs an owner\" means no accountable team yet. Nothing waits on the engine; it waits on a person.",
+    "The data is synthetic. Nothing on these pages was measured at a real exchange.",
+  ].forEach((t) => read.appendChild(el("li", null, t)));
+  body.appendChild(read);
+  d.appendChild(body);
+  box.appendChild(d);
+  return box;
+}
 export function render(main, m, go, reload) {
   const openCase = (id, step = "overview") => go({ view: "incident", incident: id, step, evidence: [], coa: null });
   const k = m.metrics;
@@ -36,7 +103,8 @@ export function render(main, m, go, reload) {
     "Infinite Security helps digital-asset security teams choose, approve, and verify containment across cloud infrastructure and custody systems.");
   head.appendChild(el("p", "vx-small vx-muted", "What is under attack, what is still exposed, and who is doing what about it."));
   main.appendChild(head);
-  if (PUBLIC) main.appendChild(startHere(go, openCase));
+  if (PUBLIC) main.appendChild(startHere(m, go, openCase));
+  main.appendChild(cisoGuide(m, go, openCase));
   const bar = el("div", "vx-command-line");
   bar.append(
     el("span", "vx-small vx-muted", `Assessed ${m.assessed_at.replace("T", " ").replace("+00:00", " UTC")} · ${m.environment}`),

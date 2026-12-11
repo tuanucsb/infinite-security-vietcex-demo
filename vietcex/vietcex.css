@@ -707,3 +707,9 @@ div.vx-metric { cursor: default; }
 .vx-twin-picker { flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; max-width: 100%; }
 .vx-twin-picker .vx-select, .vx-twin-picker select { width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .vx-twin-layout > * { min-width: 0; }
+
+
+.vx-guide > summary { cursor: pointer; list-style: revert; margin: 0; }
+.vx-guide > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.vx-guide-body { margin-top: 10px; }
+.vx-guide-body .vx-steps .vx-btn { margin-top: 4px; }
