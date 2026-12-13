@@ -1,3 +1,4 @@
+import * as review from "./review.js";
 import { S, bump, isCurrent, writeHash } from "./state.js";
 import { request } from "./api.js";
 import { el, clear, errorBox } from "./util.js";
@@ -14,6 +15,10 @@ export function init(hooks) { go = hooks.go; }
 export const management = queues.management;
 export { STATUS } from "./ui.js";
 const PAGES = {
+  cloud: (main,m) => review.cloud(main,m,go,S.filter),
+  compliance: (main,m) => review.compliance(main,m,go,S.filter),
+  withdrawals: (main,m) => review.withdrawals(main,m,go,S.filter),
+
   landing: (main, m) => dashboard.render(main, m, go, () => load(clear(main))),
   incidents: (main, m) => queues.incidents(main, m, go),
   findings: (main, m) => queues.findings(main, m, go),

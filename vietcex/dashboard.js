@@ -9,14 +9,11 @@ const REFERENCE = "SOC-VN-01";
 export function queuedWithdrawals(c) {
   if (!c) return null;
   const found = [];
-  const excerpt = c.check?.if_confirmed?.excerpt || "";
-  const a = excerpt.match(/\b(\d+) queued txs \(\$([\d.,]+ ?[KMB]?)\)/);
-  if (a) found.push({ count: Number(a[1]), value: `$${a[2].replace(" ", "")}`, source: "the wallet-queue record in the evidence check" });
   for (const [, text] of c.timeline || []) {
     const b = String(text).match(/\b(\d+) withdrawals worth \$([\d.,]+ ?[KMB]?)/);
-    if (b) { found.push({ count: Number(b[1]), value: `$${b[2].replace(" ", "")}`, source: "the scenario timeline" }); break; }
+    if (b) { found.push({ count: Number(b[1]), value: `$${b[2].replace(" ", "")}`, source: "the scenario timeline" }); }
   }
-  if (found.length !== 2) return null;
+  if (!found.length) return null;
   if (found.some((f) => f.count !== found[0].count || f.value !== found[0].value)) return { conflict: found };
   return { ...found[0], sources: found.map((f) => f.source) };
 }
@@ -30,7 +27,7 @@ function startHere(m, go, openCase) {
   box.classList.add("vx-start-here");
   const row = el("div", "vx-row");
   if (ref && queued && !queued.conflict) {
-    box.appendChild(el("p", "vx-lede", `${queued.count} withdrawals worth a synthetic ${queued.value} are queued at the partner hot wallet. Should wallet operations step in, and which records would you need first? Queued value is not a confirmed loss.`));
+    box.appendChild(el("p", "vx-lede", `${queued.count} withdrawals worth a synthetic ${queued.value} appear in the scenario queue. Partner wallet status remains unconfirmed. Should wallet operations step in, and which records would you need first? Queued value is not a confirmed loss.`));
     box.appendChild(row);
     const facts = el("dl", "vx-facts vx-facts-inline");
     fact(facts, "Queued (synthetic)", `${queued.count} withdrawals · ${queued.value} · from ${queued.sources.join(" and ")}`);
@@ -56,6 +53,7 @@ function startHere(m, go, openCase) {
     if (guided) row.appendChild(btn(`Walk through ${guided.id}: ${guided.title}`, "vx-btn vx-btn-primary", () => openCase(guided.id)));
     box.appendChild(row);
   }
+  row.appendChild(btn("Compare withdrawal timing", "vx-btn", () => go({view:"withdrawals"})));
   if (first && (!ref || first.id !== ref.id)) row.appendChild(btn(`Open the top-priority incident (${first.id})`, "vx-btn", () => openCase(first.id)));
   row.append(
     btn("Evidence and limits", "vx-btn", () => go({ view: "manual", filter: "about" })),
@@ -73,13 +71,13 @@ function startHere(m, go, openCase) {
   if (gap) item(`${gap.id} · ${gap.title}: a confirmed result that still leaves the evidence insufficient (specialist: ${gap.specialist})`,
     () => go({ view: "incident", incident: gap.id, step: "overview", evidence: [gap.check.if_confirmed.evidence_id], coa: null }));
   const tk = m.metrics || {};
-  item(tk.simulations ? `The digital twin: ${tk.twin_stopped} of ${tk.simulations} reference attacks stopped on VietCEX's model` : "The digital twin: reference attacks on VietCEX's model", () => go({ view: "twins" }));
+  item(tk.simulations ? `Digital twin · ${tk.simulations} reference scenarios · ${tk.twin_deployed_tests} verified on exchange controls` : "The digital twin: reference attacks on VietCEX's model", () => go({ view: "twins" }));
   item("The guards and their saved self-test results", () => go({ view: "controls" }));
   box.appendChild(ul);
   const facts = el("p", "vx-small vx-muted", "Release details are loading…");
   box.appendChild(facts);
   release().then((r) => {
-    facts.textContent = r ? `Release ${r.version} · data as of ${r.data_as_of} · pilot contact: ${r.contact || "not listed yet"}` : "Release details are not available.";
+    facts.textContent = r ? `Release ${r.version} · data as of ${r.data_as_of} · Read-only evaluation` : "Release details are not available.";
   });
   return box;
 }
@@ -140,14 +138,15 @@ function headline(m, go, openCase) {
       link: "Open Vulnerabilities →", onClick: () => go({ view: "findings" }), tone: k.critical_findings ? "warn" : null,
     }),
     tile({
-      n: 4, label: "Digital twin: attacks stopped", value: k.twin_stopped, of: `of ${k.simulations} reference attacks`,
+      n: 4, label: "Digital twin coverage", value: k.simulations, of: "scenarios reviewed",
       rows: [
+        ["Verified on exchange controls", k.twin_deployed_tests],
         ["Modeled scenario + engine checks", k.twin_simulation_predicts_stopped],
         ["Other synthetic guard checks", k.twin_guard_refused_input + k.twin_guard_limited_input],
         ["Guard checks ready to connect", k.twin_new_guard_refused_input],
         ["No executable check", k.twin_not_tested || 0],
       ],
-      todo: `Each attack is replayed by the engine on VietCEX's model. Open a scenario to see the step where it is refused.${twinSum(k) !== k.simulations ? ` The four kinds add up to ${twinSum(k)}, not ${k.simulations}.` : ""}`,
+      todo: `Open a scenario to inspect its simulation, scope and missing checks.${twinSum(k) !== k.simulations ? ` The four kinds add up to ${twinSum(k)}, not ${k.simulations}.` : ""}`,
       link: "Open the Digital twin →", onClick: () => go({ view: "twins" }),
     }),
   );

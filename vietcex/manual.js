@@ -22,7 +22,7 @@ export async function evidenceAndLimits(box, m) {
   if (r) {
     fact("Release", `${r.version} · built ${r.built_at.slice(0, 10)}`);
     fact("Data as of", r.data_as_of);
-    fact("Pilot contact", r.contact || "Not listed yet");
+    fact("Evaluation", "Open Withdrawal replay for the four-week pilot outline.");
   }
   fact("Exchange", "VietCEX is fictional. Every incident, person, wallet and record in this environment is synthetic.");
   box.appendChild(facts);

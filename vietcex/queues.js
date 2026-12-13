@@ -71,7 +71,7 @@ function liveQueue(box, m, openCase) {
   draw();
 }
 function simQueue(box, m, go, openCase) {
-  box.appendChild(el("p", "vx-small", "Each simulation replays a documented exchange attack against VietCEX's twin with today's engine. The outcome is computed, not written by hand. Which real event each one came from is in the Product manual (Incident source mapping)."));
+  box.appendChild(el("p", "vx-small", "Each simulation replays a documented exchange attack against VietCEX's twin with today's engine. The outcome is computed, not written by hand. See Evidence and limits in the public Product manual for the scope of these simulations."));
   const bar = el("div", "vx-filterbar");
   const out = selectField("Outcome", [["all", "All outcomes"], ...Object.entries(OUTCOME).map(([k, v]) => [k, v.label])], "all");
   const search = textField("Search", "TWIN ID, attack or type");

@@ -120,6 +120,11 @@ export function render(main) {
     el("span", "vx-small", `Standing policies · ${policySummary(assessment.policy)}`),
     hint("Standing policies", `${v.verdicts.policy.words}. ${v.verdicts.policy.scope}`));
   bar.appendChild(meta);
+  const notice = assessment.next.step === "policy" ? "Policy review required. No clearance issued."
+    : assessment.next.step === "act" ? "Review containment options. No action has been executed."
+    : assessment.next.step === "ask" ? "Evidence incomplete. Request independent confirmation."
+    : "Review scope and unresolved controls. This assessment cannot authorize a transaction.";
+  bar.appendChild(el("p","vx-review-advice",notice));
   if (work) bar.appendChild(el("p", "vx-small vx-muted",
     `Saved case · ${saved.decision} · assessed ${saved.assessedAt || "time unavailable"}. ` +
     (replay ? `Replay · ${selected.evidenceIds.length} synthetic result${selected.evidenceIds.length === 1 ? "" : "s"} · ${selected.recordedAt || "no receipt time recorded"}. Saved workflow unchanged.` : "")));
@@ -198,7 +203,7 @@ function caseHeader(v, work, copy) {
   if (work.benign) dueCell.textContent = "No clock: closed as benign";
   else if (dues.length) dueCell.textContent = `${dues[0].due_words} · ${dues[0].authority} · owner ${dues[0].owner} · ${work.clocks.elapsed_words}`;
   else {
-    dueCell.append(`${work.clocks.deadlines.length ? "Scenario clocks start at declaration. No declaration recorded" : "No deadline configured for this scenario"}. `);
+    dueCell.append(`${work.clocks.deadlines.length ? "Reporting trigger and due time unconfirmed. Refer to compliance" : "No deadline configured for this scenario"}. `);
     if (work.clocks.deadlines.length && !PUBLIC && v.evidence_ids.length) dueCell.appendChild(el("span", "vx-muted", "Return to original evidence to manage the saved case."));
     else if (work.clocks.deadlines.length && PUBLIC) dueCell.appendChild(el("span", "vx-muted", OFF.declare));
     else if (work.clocks.deadlines.length) {
@@ -489,7 +494,7 @@ async function drawProve(box, v, assessment) {
   more.appendChild(el("p", "vx-small", "Scenario deadlines are planning examples. Confirm the applicable policy, trigger and approved reporting basis with the compliance owner."));
   if (work && work.clocks.deadlines.length) {
     const ul = el("ul", "vx-list");
-    work.clocks.deadlines.forEach((d) => ul.appendChild(el("li", null, `${d.id} · ${d.authority}: ${d.trigger} · ${d.due_words} · owner ${d.owner} · source: ${d.source}`)));
+    work.clocks.deadlines.forEach((d) => ul.appendChild(el("li", null, `${d.id} · ${d.authority}: ${d.trigger} · Confirm applicability and trigger with counsel · owner ${d.owner} · source: ${d.source}`)));
     more.appendChild(ul);
     more.appendChild(el("p", "vx-muted", work.clocks.note));
   } else if (pr.deadlines.length) {

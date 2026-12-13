@@ -202,7 +202,10 @@ body.about:has(#inputs:target,.source:target) nav a[href="#inputs"]{background:v
 <a href="index.html#page=crypto">Post-quantum readiness</a>
 <a href="index.html#page=assurance">Assurance</a>
 <a href="index.html#page=response">Response center</a>
-<small>Reference</small>
+<a href="index.html#page=cloud" data-view="cloud">Cloud and network</a>
+      <a href="index.html#page=compliance" data-view="compliance">Compliance review</a>
+      <a href="index.html#page=withdrawals" data-view="withdrawals">Withdrawal replay</a>
+      <small>Reference</small>
 <a class="about-link" href="readme.html">About Infinite Security</a>
 <a href="#inputs">Data sources</a>
 <a href="index.html#page=manual">Product manual</a>
@@ -258,17 +261,17 @@ body.about:has(#inputs:target,.source:target) nav a[href="#inputs"]{background:v
 <section id="inputs"><h1>Data sources</h1><div class="input-grid"><article class="source" id="source-scan"><h3>SonarQube, SAST, DAST and SCA findings</h3><p>Identify code issues, weaknesses in running applications and vulnerable dependencies in a specific release.</p></article>
 <article class="source" id="source-sarif"><h3>SARIF security reports</h3><p>Bring scanner results into a common format and identify duplicate reports of the same finding.</p></article>
 <article class="source" id="source-sbom"><h3>SBOM and vulnerability information</h3><p>Match packages and versions in a software bill of materials to known vulnerabilities and vendor fixes.</p></article>
-<article class="source" id="source-infra"><h3>Sanitized infrastructure change summaries</h3><p>Show changes to permissions, network access and configuration without exposing secrets or raw files.</p></article>
+<article class="source" id="source-infra"><h3>Sanitized infrastructure change summaries</h3><p>Compare AWS CloudTrail activity and AWS Config history to trace permission or network changes without exposing raw files.</p></article>
 <article class="source" id="source-build"><h3>CI/CD build and deployment metadata</h3><p>Connect each change to its build, deployment time, target service and environment.</p></article>
 <article class="source" id="source-origin"><h3>Artifact provenance and verification results</h3><p>Check whether a deployed image, binary or app came from the approved build and signer.</p></article>
 <article class="source" id="source-approval"><h3>Change-management approvals</h3><p>Track who approved an action, the permitted scope and the authorization window.</p></article>
 <article class="source" id="source-wallet"><h3>Wallet transaction intent and signing evidence</h3><p>Compare approved amounts and destinations with proposed transactions, signatures and withdrawal requests.</p></article>
-<article class="source" id="source-monitor"><h3>Monitoring, SIEM and service health</h3><p>Correlate service interruptions, unusual activity and gaps in telemetry across the exchange.</p></article>
+<article class="source" id="source-monitor"><h3>Monitoring, SIEM and service health</h3><p>Compare Cloudflare edge events, gateway logs and service metrics to identify service interruptions and reporting gaps.</p></article>
 <article class="source" id="source-access"><h3>Identity, privileged access and session logs</h3><p>Trace sign-ins, changes in authority, session activity and revocation across services.</p></article>
 <article class="source" id="source-endpoint"><h3>Endpoint, mobile and device observations</h3><p>Track device health, software installations, application identity and activity within a session.</p></article>
 <article class="source" id="source-ledger"><h3>Ledger, settlement and bank reconciliation</h3><p>Compare internal credits, trades and payouts with independent bank or blockchain records.</p></article>
-<article class="source" id="source-inventory"><h3>Architecture, asset and service inventory</h3><p>Identify deployed resources, installed versions, service owners, dependencies and data locations.</p></article>
-<article class="source" id="source-cloud"><h3>Cloud security and exposure findings</h3><p>Identify publicly reachable assets, overly broad network access and affected workloads or images.</p></article>
+<article class="source" id="source-inventory"><h3>Architecture, asset and service inventory</h3><p>Map deployed resources, versions, dependencies and backup locations to their owners.</p></article>
+<article class="source" id="source-cloud"><h3>Cloud security and exposure findings</h3><p>Use AWS Inspector findings and network exposure records to identify affected workloads, public resources and excessive access.</p></article>
 <article class="source" id="source-intel"><h3>Threat intelligence and campaign reports</h3><p>Match reported campaigns to potentially affected devices and teams for investigation.</p></article>
 <article class="source" id="source-policy"><h3>Control assessments</h3><p>Compare the observed configuration or transaction with an exchange rule and record the result.</p></article>
 <article class="source" id="source-twin"><h3>Digital twin simulations</h3><p>Show how a modeled control responds to a reference scenario and where coverage still needs testing.</p></article></div></section>

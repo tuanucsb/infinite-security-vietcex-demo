@@ -1,3 +1,4 @@
+import { reviewLinks } from "./review.js";
 import { inputEvidence } from "./evidence.js";
 import { S } from "./state.js";
 import { el, btn } from "./util.js";
@@ -21,6 +22,7 @@ export function render(box, v, work, m, go, assessment, proceed) {
       el("p", "vx-small", `Saved owner · ${work.owner}. ${PUBLIC ? "Read-only example. No owner or approval can be changed here." : "Return to original evidence to manage the saved case."}`),
       btn(assessment.next.label + " →", "vx-btn vx-btn-primary", proceed));
   } else management(own, work, m, "case");
+  own.appendChild(reviewLinks(work,go));
   box.appendChild(own);
   const what = el("div", "vx-explain-grid");
   const plain = panel(assessment.replay ? "Original scenario" : "In plain words");
@@ -29,7 +31,7 @@ export function render(box, v, work, m, go, assessment, proceed) {
   tech.appendChild(el("p", null, work.technical));
   tech.appendChild(el("p", "vx-small vx-muted", `Engine scenario: ${v.scenario.title}`));
   what.append(plain, tech);
-  box.append(what, inputEvidence(v.scenario_id));
+  box.append(what, inputEvidence(v.scenario_id,v.steps.ask.applied));
   if (work.timeline?.length) {
     const t = panel(assessment.replay ? "Original scenario timeline" : "Timeline", "Scenario timeline (synthetic, local time ICT). The last entry is what Infinite Security did.");
     const ol = el("ol", "vx-timeline");
@@ -46,9 +48,9 @@ export function render(box, v, work, m, go, assessment, proceed) {
   stop.appendChild(el("h3", "vx-h3", "Selected recommendation and saved team status"));
   stop.appendChild(lanes(work));
   if (work.clocks?.deadlines.length) {
-    stop.appendChild(el("h3", "vx-h3", "Clocks this incident starts"));
-    stop.appendChild(table(["Deadline", "Authority", "Starts", "Due", "Owner"], work.clocks.deadlines.map((d) => [d.trigger, d.authority, d.starts, d.due_words, d.owner])));
-    stop.appendChild(el("p", "vx-small vx-muted", work.clocks.note));
+    stop.appendChild(el("h3", "vx-h3", "Reporting references · Validate applicability with counsel"));
+    stop.appendChild(table(["Reference", "Scenario authority", "Trigger", "Due", "Owner"], work.clocks.deadlines.map((d) => [d.id, d.authority, "Requires local validation", "Unknown", d.owner])));
+    stop.appendChild(el("p", "vx-small vx-muted", "Original scenario only. Confirm the applicable event and timestamp independently of declaration."));
   }
   box.appendChild(stop);
   if (!assessment.replay && work.components?.length) {

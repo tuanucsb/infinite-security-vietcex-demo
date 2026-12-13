@@ -43,10 +43,33 @@ function graph(tracks) {
   return root;
 }
 
-export function inputEvidence(id) {
+export function inputEvidence(id, applied = []) {
   const { question, impact, gap, closure, tracks } = records[id];
   const card = panel("Data sources and evidence", question);
   card.classList.add("vx-input-evidence");
+  if (applied.length) {
+    const labels = {
+      w1_tap_status:["wallet","Partner wallet"], cyberark_p06:["access","Administrator approval"],
+      sg_egress_flow:["monitor","Outbound traffic"], kms_decrypt:["access","Key use"],
+      z4_antisub_bytes:["wallet","Transaction verification"], mpc_ddq_residency:["wallet","Provider review"],
+      mb_bank_b3_poll:["ledger","Settlement"], telecom_sim_port:["access","Mobile identity"],
+      dr_s5_worm_walk:["ledger","Archive validation"], partner_order_audit:["ledger","Trading records"],
+      key_use:["access","Token service"], restore_share:["cloud","Backup access"],
+      key_policy:["access","Backup permissions"],broadcast:["wallet","Withdrawal status"],
+      verifier_replay:["policy","Independent verification"],worker_egress:["monitor","Worker traffic"],
+      second_provider:["access","Approval independence"],mirror_sessions:["monitor","Mesh observation"],
+      withdrawal_hold:["wallet","Withdrawal review"],case_recompute:["policy","Case review"]
+    };
+    const overlay = applied.map(a => {
+      const [type,component] = labels[a.check_id.split(".").pop()] || ["policy","Evidence review"];
+      return {type,component,field:a.label,state:"Replay",detail:a.excerpt};
+    });
+    card.append(el("h3","vx-h3","Selected replay · "+applied.length+" additional result(s)"),
+      el("p","vx-small","Synthetic answers only. Arrival times are unavailable. The original record below is unchanged."),graph(overlay),
+      el("h3","vx-h3","Original assessment"));
+  }
+  if (id==="SOC-VN-01") card.appendChild(el("p","vx-review-advice","Scenario queue only. Partner signing evidence and the real intervention cutoff are unverified."));
+  if (id==="SOC-VN-03") card.appendChild(el("p","vx-review-advice","The scenario shows a local refusal. Independent custody confirmation and live provider verification are unavailable."));
   card.append(el("p", "vx-small vx-muted", "Original synthetic case. Expand a reading for details or select a source for its definition."),
     graph(tracks),
     el("h3", "vx-h3", "Potential financial impact"), el("p", null, impact),
