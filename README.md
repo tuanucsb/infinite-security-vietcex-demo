@@ -1,6 +1,6 @@
-# Infinite Security · VietCEX public demo
+# Infinite Security · VietCEX public release
 
-A read-only demonstration of a security operations workspace for VietCEX, a fictional Vietnamese crypto exchange. All data is synthetic. Every result was computed by the engine when this release was built. Approvals and every other change are switched off.
+A read-only security operations workspace for VietCEX, a fictional Vietnamese crypto exchange. All data is synthetic. Every result was computed by the engine when this release was built. Approvals and every other change are switched off.
 
 The digital twin's results are simulations on a model, not tests of deployed controls. Its reference scenarios are authored test cases, not a prevention rate.
 
