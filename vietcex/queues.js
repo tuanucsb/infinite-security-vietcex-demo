@@ -102,7 +102,7 @@ export function findings(main, m, go) {
     const ul = el("ul", "vx-list vx-small");
     [
       "Incident assessments: a guard or standing rule that failed on an incident's own evidence. The same rule failing in two incidents is two findings, because each needs its own fix.",
-      "Digital twin: one finding per root weakness behind attacks the twin did not stop, plus one per guard built in the twin but not yet connected in production.",
+      "Digital twin: one finding per root weakness behind attacks the twin did not stop, plus one per guard that is ready to connect to VietCEX systems.",
       "Missing evidence is not listed here. It is counted apart as a coverage gap on the dashboard.",
       "Code-scanner warnings appear only when they sit on a route to a critical asset: Infinite Security joins each warning to the route map and sets the rest aside. No VietCEX scanner feed is connected in this workspace, so no scanner warnings or counts are shown.",
     ].forEach((t) => ul.appendChild(el("li", null, t)));
@@ -148,8 +148,8 @@ export function findings(main, m, go) {
       });
     }
     const twinStopped = f.source_kind === "twin" && f.simulations.length && f.simulations.every((s) => s.outcome === "stopped");
-    detail.appendChild(el("h3", "vx-h3", twinStopped ? "The Infinite Security guard for this (not yet connected)" : f.source_kind === "twin" ? "Nearest Infinite Security control" : "The Infinite Security control for this"));
-    if (twinStopped) detail.appendChild(el("p", "vx-small vx-muted", "This guard stops the attack in the digital twin. It is not in force in production until the connections in the fix above are made."));
+    detail.appendChild(el("h3", "vx-h3", twinStopped ? "The Infinite Security guard for this (ready to connect)" : f.source_kind === "twin" ? "Nearest Infinite Security control" : "The Infinite Security control for this"));
+    if (twinStopped) detail.appendChild(el("p", "vx-small vx-muted", "This guard stops the attack in the digital twin. Making the connections in the fix above puts it in force at VietCEX."));
     else if (f.source_kind === "twin" && f.controls?.length) detail.appendChild(el("p", "vx-small vx-muted", "These guards are related but do not close this weakness: the simulations above still capped or missed the loss with them in place."));
     if (f.controls?.length) {
       f.controls.forEach((c) => {

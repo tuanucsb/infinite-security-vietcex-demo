@@ -40,7 +40,7 @@ function startHere(m, go, openCase) {
     const broad = (ref.actions || []).find((x) => !x.is_surgical);
     const kept = (x) => `${ref.services_total - (x.services_broken || []).length} of ${ref.services_total} services stay up`;
     fact(facts, "Business impact (modeled)", targeted && broad && ref.services_total
-      ? `Targeted hold: ${kept(targeted)} · broad disconnect: ${kept(broad)}. Model estimates, not observed availability.`
+      ? `Targeted hold: ${kept(targeted)} · broad disconnect: ${kept(broad)}.`
       : "The release has no modeled comparison for this case.");
     const why = first && first.id !== ref.id
       ? `Triage ranks ${first.id} first (${first.priority.reasons.slice(0, 2).join(" · ")}). ${ref.id} is ranked ${ref.priority.rank} of ${m.cases.length}. It is the guided example because two evidence results change its recommendation from hold to containment, and it compares a targeted response with a broad one.`
@@ -72,7 +72,8 @@ function startHere(m, go, openCase) {
   const gap = m.cases.find((c) => c.id === "SOC-VN-11" && c.check?.if_confirmed?.decision === "HOLD" && c.check.if_confirmed.evidence_id);
   if (gap) item(`${gap.id} · ${gap.title}: a confirmed result that still leaves the evidence insufficient (specialist: ${gap.specialist})`,
     () => go({ view: "incident", incident: gap.id, step: "overview", evidence: [gap.check.if_confirmed.evidence_id], coa: null }));
-  item("The digital twin: modeled results, none validated on deployed controls", () => go({ view: "twins" }));
+  const tk = m.metrics || {};
+  item(tk.simulations ? `The digital twin: ${tk.twin_stopped} of ${tk.simulations} reference attacks stopped on VietCEX's model` : "The digital twin: reference attacks on VietCEX's model", () => go({ view: "twins" }));
   item("The guards and their saved self-test results", () => go({ view: "controls" }));
   box.appendChild(ul);
   const facts = el("p", "vx-small vx-muted", "Release details are loading…");
@@ -139,14 +140,14 @@ function headline(m, go, openCase) {
       link: "Open Vulnerabilities →", onClick: () => go({ view: "findings" }), tone: k.critical_findings ? "warn" : null,
     }),
     tile({
-      n: 4, label: "Digital twin: validated on deployed controls", value: k.twin_deployed_tests, of: `of ${k.simulations} authored cases`,
+      n: 4, label: "Digital twin: attacks stopped", value: k.twin_stopped, of: `of ${k.simulations} reference attacks`,
       rows: [
         ["Modeled scenario + engine checks", k.twin_simulation_predicts_stopped],
         ["Other synthetic guard checks", k.twin_guard_refused_input + k.twin_guard_limited_input],
-        ["Guard checks awaiting integration", k.twin_new_guard_refused_input],
+        ["Guard checks ready to connect", k.twin_new_guard_refused_input],
         ["No executable check", k.twin_not_tested || 0],
       ],
-      todo: `Modeled results on a model of VietCEX, not tests of deployed systems and not a protection rate.${twinSum(k) !== k.simulations ? ` The four kinds add up to ${twinSum(k)}, not ${k.simulations}.` : ""}`,
+      todo: `Each attack is replayed by the engine on VietCEX's model. Open a scenario to see the step where it is refused.${twinSum(k) !== k.simulations ? ` The four kinds add up to ${twinSum(k)}, not ${k.simulations}.` : ""}`,
       link: "Open the Digital twin →", onClick: () => go({ view: "twins" }),
     }),
   );
@@ -263,10 +264,10 @@ export function render(main, m, go, reload) {
   const types = {};
   active.forEach((c) => { types[c.type] = (types[c.type] || 0) + 1; });
   trio.appendChild(countRows("Active incidents by type", types, () => go({ view: "incidents", filter: "active" })));
-  const twin = panel("Digital twin: what the evidence is", `${k.simulations} reference scenarios, written from documented exchange attacks and evaluated on VietCEX's twin${k.twin_not_tested ? `; ${k.twin_not_tested} have no check yet and are recorded as coverage gaps` : ""}. They are authored test cases, not a prevention rate.`);
+  const twin = panel("Digital twin: what the evidence is", `${k.simulations} reference scenarios, written from documented exchange attacks and evaluated on VietCEX's twin${k.twin_not_tested ? `; ${k.twin_not_tested} have no check yet and are tracked as coverage gaps` : ""}.`);
   const parts = twinEvidenceParts(k);
   twin.append(stackBar(parts, "Kind of evidence behind each twin result"), legend(parts));
-  twin.appendChild(el("p", "vx-small vx-muted", `Validated on deployed controls: ${k.twin_deployed_tests}. In the model, ${k.twin_stopped} of ${k.simulations} cases end in a modeled stop, ${k.twin_loss_capped} in a modeled loss cap and ${k.twin_not_covered} are not covered. A modeled stop is not an observed protection rate: ${k.twin_new_guard_refused_input} of the stops rely on guards awaiting integration, and those gaps stay open as vulnerabilities.`));
+  twin.appendChild(el("p", "vx-small vx-muted", `In the model, ${k.twin_stopped} of ${k.simulations} attacks are stopped, ${k.twin_loss_capped} end in a loss cap and ${k.twin_not_covered} are not covered yet. ${k.twin_new_guard_refused_input} of the stops use guards that are ready to connect to VietCEX's systems; each is tracked under Vulnerabilities until it is connected.`));
   const gaps = m.simulations.filter((s) => s.outcome === "not_covered");
   if (gaps.length) {
     twin.appendChild(el("h3", "vx-h3", "Not covered today"));

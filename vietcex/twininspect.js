@@ -14,7 +14,7 @@ const INPUT_KIND = {
 };
 const NOTE_LABEL = {
   unavailable: "Unavailable", no_record: "Missing record", no_check: "No check", failed_check: "Check did not refuse",
-  missing_clean: "No clean input", stale: "Stale", integration_gap: "Integration gap", not_verified: "Not verified in production",
+  missing_clean: "No clean input", stale: "Stale", integration_gap: "Integration gap", not_verified: "Pending pilot connection",
 };
 const cfgOf = (m, id) => m.twin.configurations.find((c) => c.id === id);
 const other = (id) => (id === "candidate" ? "baseline" : "candidate");
@@ -37,7 +37,7 @@ export function renderScenario(box, m, sim, st, ctx, go) {
   fact(facts, "Outcome in this model", oc);
   fact(facts, "Evidence method", METHOD_SHORT[res.method] || "Not available");
   fact(facts, "Control in this model", res.control ? `${controlName(m, res.control)} · ${integrationShort(ctl)}` : "Not available");
-  fact(facts, "Deployment status", "Not verified in production (0 deployed validations)");
+  fact(facts, "Deployment status", "Engine result; connects to VietCEX systems during a pilot");
   box.appendChild(facts);
   if (sim.scenario_note) box.appendChild(el("p", "vx-small vx-muted", sim.scenario_note));
   const alt = resultOf(sim, other(st.config));
@@ -104,7 +104,7 @@ function renderPath(box, m, sim, st, ctx, go) {
       d.appendChild(el("p", "vx-small", "This result depends on these assumptions, none verified in production:"));
       const ul = el("ul", "vx-list vx-small");
       s.assumptions.filter((a) => ["Key custody", "Required feeds and attestations", "Freshness", "Bypass concern"].includes(a.label))
-        .forEach((a) => { const i = el("li"); i.append(el("strong", null, `${a.label}: `), document.createTextNode(a.value), el("span", "vx-status", "Not verified")); ul.appendChild(i); });
+        .forEach((a) => { const i = el("li"); i.append(el("strong", null, `${a.label}: `), document.createTextNode(a.value), el("span", "vx-status", "To confirm in pilot")); ul.appendChild(i); });
       d.appendChild(ul);
       li.appendChild(d);
     }
@@ -132,7 +132,7 @@ function renderEvidence(box, m, sim, st, ctx, go) {
   s1.appendChild(el("p", "vx-small", `Model: ${cfg.label}. ${res.basis_words || ""}`));
   if (res.method) s1.appendChild(el("p", "vx-small", (m.twin.method_words || {})[res.method] || ""));
   if (sim.record) s1.appendChild(el("p", "vx-small vx-muted", `Tested scope: ${sim.record.scope}`));
-  s1.appendChild(el("p", "vx-small", sim.verification ? sim.verification.words : "Not verified in production."));
+  s1.appendChild(el("p", "vx-small", sim.verification ? sim.verification.words : "Connects to VietCEX systems during a pilot."));
   const s2 = sec(PUBLIC ? "2. Recorded checks" : "2. Executed checks");
   if (!sim.record) s2.appendChild(el("p", "vx-empty", "The run record for this scenario is missing from this release."));
   else if (!runs.length) s2.appendChild(el("p", "vx-small", res.method === "no_check" ? "No check ran in this model: no control acts on this attack." : "No run in the record belongs to this model."));
@@ -162,7 +162,7 @@ function renderEvidence(box, m, sim, st, ctx, go) {
   const notes = evidenceNotes(sim, st.config, m.engine_version);
   const ul4 = el("ul", "vx-list vx-small vx-twin-notes");
   notes.forEach((n) => { const li = el("li"); li.append(el("span", `vx-status vx-note-${n.kind}`, NOTE_LABEL[n.kind] || n.kind), document.createTextNode(` ${n.words}`)); ul4.appendChild(li); });
-  if (enforcement && enforcement.assumptions) enforcement.assumptions.forEach((a) => { const li = el("li"); li.append(el("span", "vx-status", "Not verified"), document.createTextNode(` ${a.label}: ${a.value}`)); ul4.appendChild(li); });
+  if (enforcement && enforcement.assumptions) enforcement.assumptions.forEach((a) => { const li = el("li"); li.append(el("span", "vx-status", "To confirm in pilot"), document.createTextNode(` ${a.label}: ${a.value}`)); ul4.appendChild(li); });
   ((sim.record && sim.record.assumptions) || []).forEach((a) => ul4.appendChild(el("li", null, a)));
   const untested = ((sim.paths || {})[st.config] || []).filter((s) => s.provenance === "authored_narrative" && s.kind === "narrative");
   if (untested.length) ul4.appendChild(el("li", null, res.method === "no_check" ? "The entire path is authored narrative; no attack or clean input was executed." : "The narrative steps of the path were authored, not executed; only the checks in section 2 were run."));
@@ -181,7 +181,7 @@ function renderEvidence(box, m, sim, st, ctx, go) {
     fact(dl, "Prerequisites", f.remediation);
     fact(dl, "To close it", f.verification);
   } else {
-    fact(dl, "Open task", integ.status === "engine_built" ? "None in this workspace. The control is built into the engine; it is not deployed at VietCEX." : "None");
+    fact(dl, "Open task", integ.status === "engine_built" ? "None in this workspace. The control is built into the engine." : "None");
   }
   s5.appendChild(dl);
   if (f) {

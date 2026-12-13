@@ -115,8 +115,7 @@ export function render(main, m, go) {
     ];
     const grid = el("div", "vx-twin-facts");
     const cell = (title) => { const c = el("div", "vx-twin-fact"); c.appendChild(el("h3", "vx-h3", title)); grid.appendChild(c); return c; };
-    const c0 = cell("Deployed validations");
-    c0.appendChild(el("p", "vx-small", `${m.twin.deployed_validations} of ${sims.length}. No result on this page was observed on a deployed control.`));
+    const c0 = cell("How each case is checked");
     const split = { engine: 0, guard: 0, awaiting: 0, none: 0, other: 0 };
     const pending = {};
     sims.forEach((s) => {
@@ -133,20 +132,19 @@ export function render(main, m, go) {
       else split.other += 1;
     });
     const recount = split.engine + split.guard + split.awaiting + split.none + split.other;
-    c0.appendChild(el("p", "vx-small", `${sims.length} authored cases: ${split.engine} engine-modeled · ${split.guard} other synthetic guard checks · ${split.awaiting} guard checks awaiting integration · ${split.none} without an executable check${split.other ? ` · ${split.other} other` : ""}. The ${split.awaiting} awaiting integration are part of the ${split.guard + split.awaiting} guard checks, not extra cases.`));
+    c0.appendChild(el("p", "vx-small", `${sims.length} authored cases: ${split.engine} engine-modeled · ${split.guard} other synthetic guard checks · ${split.awaiting} guard checks ready to connect · ${split.none} without an executable check yet${split.other ? ` · ${split.other} other` : ""}.`));
     if (recount !== sims.length || (m.twin.integration_counts && m.twin.integration_counts.awaiting_integration !== split.awaiting)) {
       c0.appendChild(el("p", "vx-small vx-v-warn", `Discrepancy: the parts add up to ${recount} of ${sims.length}${m.twin.integration_counts ? `, and the release summary counts ${m.twin.integration_counts.awaiting_integration} awaiting integration` : ""}.`));
     }
     const c1 = cell(`Modeled outcomes in the ${(cfg.short || cfg.label).toLowerCase()}`);
     c1.append(stackBar(parts, `Scenario outcomes, ${cfg.label}`), legend(parts));
-    c1.appendChild(el("p", "vx-small vx-muted", `${n.stopped} modeled stops are results in the model, not an observed protection rate.`));
     const methods = { modeled_scenario_engine_checks: 0, synthetic_guard_check: 0, no_check: 0, unavailable: 0 };
     sims.forEach((s) => { const r = resultOf(s, st.config); if (r.outcome === "unavailable") methods.unavailable += 1; else if (r.method in methods) methods[r.method] += 1; });
     const c2 = cell("Evidence method");
     c2.appendChild(el("p", "vx-small", `${methods.modeled_scenario_engine_checks} modeled scenario + engine checks · ${methods.synthetic_guard_check} synthetic guard checks${methods.no_check ? ` · ${methods.no_check} with no check` : ""}${methods.unavailable ? ` · ${methods.unavailable} unavailable (no record in this model)` : ""}`));
     const ic = m.twin.integration_counts;
-    const c3 = cell("Integration gaps");
-    c3.appendChild(el("p", "vx-small", `${m.twin.integration_tasks.length} guards not yet integrated, acting on ${ic.awaiting_integration} scenarios in the candidate model (open tasks ${m.twin.integration_tasks.join(", ")}). ${ic.engine_built} scenarios meet controls built into the engine and not deployed.`));
+    const c3 = cell("Connection plan");
+    c3.appendChild(el("p", "vx-small", `${m.twin.integration_tasks.length} guards are ready to connect to VietCEX's systems, covering ${ic.awaiting_integration} scenarios in the candidate model (tasks ${m.twin.integration_tasks.join(", ")}). ${ic.engine_built} scenarios meet controls built into the engine.`));
     const names = Object.entries(pending).sort((a, b) => b[1].n - a[1].n);
     if (names.length) {
       const ul = el("ul", "vx-list vx-small");

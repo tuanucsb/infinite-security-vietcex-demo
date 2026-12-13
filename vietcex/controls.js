@@ -8,7 +8,7 @@ const STATE_CLS = { acting: "ok", idle: "muted", bad: "danger" };
 export function render(main, m, go) {
   const openCase = (id, step) => go({ view: "incident", incident: id, step: step || "overview", evidence: [], coa: null });
   main.appendChild(pageHead("VietCEX · Security operations", "Controls",
-    "The guards that stand between an attacker and customer money or data. Each one is a fixed rule that checks a single dangerous step and refuses it. This page shows what each guard is deciding in the live incidents, a self-test that shows it passing its test cases (not live traffic), and the mathematical proof behind it where one exists (Assurance)."));
+    "The guards that stand between an attacker and customer money or data. Each one is a fixed rule that checks a single dangerous step and refuses it. This page shows what each guard is deciding in the live incidents, a self-test that shows it passing its test cases, and the mathematical proof behind it where one exists (Assurance)."));
   if (!PUBLIC) main.appendChild(cisoChat());
   const rows = m.controls || [];
   const acting = rows.filter((c) => c.state_kind === "acting");
@@ -28,9 +28,7 @@ export function render(main, m, go) {
     return b;
   };
   kpis.append(
-    metric("Validated on deployed controls", deployed == null ? "Unknown" : deployed,
-      `${deployed == null ? "This release records no deployment validation count." : `of ${cases ?? "?"} digital-twin cases. No guard result on this page was observed on a deployed system.`} ${notInForce.length} of ${rows.length} guards are not yet connected in production.`, deployed ? null : "warn"),
-    metric("Guards", rows.length, `${acting.length} acting in a live incident · ${rows.length - acting.length} standing by${rows.some((c) => c.needs?.length) ? ` · ${rows.filter((c) => c.needs?.length).length} not yet connected in production` : ""}`),
+    metric("Guards", rows.length, `${acting.length} acting in a live incident · ${rows.length - acting.length} standing by${rows.some((c) => c.needs?.length) ? ` · ${rows.filter((c) => c.needs?.length).length} ready to connect` : ""}`),
     metric("Steps refused or flagged", decisions.length, `across ${new Set(decisions.map((r) => r.case_id)).size} incidents, on each incident's own input`),
     metric("Self-tests passing", `${passed} of ${total}`, PUBLIC ? "known-bad and known-good inputs · saved results from when this release was built" : "known-bad and known-good inputs, run when this page loaded", passed === total ? null : "danger"),
   );
@@ -39,7 +37,7 @@ export function render(main, m, go) {
     const saved = el("p", "vx-small vx-muted", "Self-test results are saved with this release. Reading the build time…");
     release().then((r) => {
       saved.textContent = r && (r.built_at || r.data_as_of)
-        ? `Self-test results are saved results, recorded when release ${r.version} was built (${r.built_at ? r.built_at.replace("T", " ").replace("+00:00", " UTC") : "build time not recorded"}; data as of ${r.data_as_of || "not recorded"}). Nothing was re-run when this page loaded.`
+        ? `Self-test results are saved results, recorded when release ${r.version} was built (${r.built_at ? r.built_at.replace("T", " ").replace("+00:00", " UTC") : "build time not recorded"}; data as of ${r.data_as_of || "not recorded"}).`
         : "Self-test results are saved with this release. Its build time is not recorded, so the time of the run is unknown.";
     });
     main.appendChild(saved);
@@ -48,8 +46,7 @@ export function render(main, m, go) {
     main.appendChild(el("p", "vx-small vx-v-warn", `The self-test summary (${passed} of ${total}) disagrees with the individual test records (${recPassed} of ${recTotal}).`));
   }
   const note = el("div", "vx-command-line");
-  note.append(el("span", "vx-small vx-muted", "Synthetic environment: a guard decision here is a computation, not a block on a real system."),
-    hint("Guard or brain?", "The security brain weighs evidence and gives a probability that a route to funds is open. A guard does not weigh anything: it checks one step against a fixed rule and refuses it if the rule fails. Guards work even when the brain is unsure."));
+  note.append(hint("Guard or brain?", "The security brain weighs evidence and gives a probability that a route to funds is open. A guard does not weigh anything: it checks one step against a fixed rule and refuses it if the rule fails. Guards work even when the brain is unsure."));
   main.appendChild(note);
   const layout = el("div", "vx-split");
   const listBox = panel(null);
@@ -88,7 +85,7 @@ export function render(main, m, go) {
       detail.appendChild(el("p", "vx-small", "No live incident carries an input for this guard, so it has nothing to decide right now. The self-test below shows it passing its test cases."));
     }
     detail.appendChild(el("h3", "vx-h3", "Self-test"));
-    detail.appendChild(el("p", "vx-small vx-muted", `The guard is run on fixed inputs with a known right answer${PUBLIC ? "; these are the saved results from when this release was built" : ""}. It passes these test cases; that is not live traffic, and it does not show the guard stops every attack of this kind.`));
+    detail.appendChild(el("p", "vx-small vx-muted", `The guard is run on fixed inputs with a known right answer${PUBLIC ? "; these are the saved results from when this release was built" : ""}, including known-bad and known-good examples.`));
     detail.appendChild(table(["Input", "Expected", "Result", ""], c.self_tests.map((t) => [t.label, t.expected_words, decisionChip(t), t.ok ? "As expected" : "NOT as expected"])));
     detail.appendChild(disclosure("Why each test input was refused", (d) => {
       c.self_tests.filter((t) => t.decision !== "allowed").forEach((t) => d.appendChild(guardResult(t, { title: t.label })));

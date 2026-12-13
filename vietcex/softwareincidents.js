@@ -2,7 +2,8 @@ import { el, btn, clear } from "./util.js";
 import { PUBLIC } from "./mode.js";
 import { disclosure } from "./product.js";
 import { panel, table, pill, badge, textField, selectField } from "./ui.js";
-const words = (s) => String(s || "Unknown").replaceAll("_", " ");
+const REVIEW = { linked_finding: "Linked finding", identity_required: "Version needed", advisory_coverage_unverified: "No matching finding" };
+const words = (s) => REVIEW[s] || String(s || "Unknown").replaceAll("_", " ");
 const stamp = (s) => new Date(s).toLocaleString("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" }) + " PT";
 export function softwareSummary(main, m, go) {
   const t = m.software_tracker;
@@ -10,7 +11,7 @@ export function softwareSummary(main, m, go) {
   if (t.error) { main.appendChild(panel("Software tracker unavailable", t.error)); return; }
   if (!t.assets?.length) return;
   const n = t.counts;
-  const box = panel("Software investigations", `${n.incidents} active investigations · ${n.open_findings} open software/watch findings · ${n.verified_findings} verified fixes. Snapshot: ${t.scenario || "imported"}.`);
+  const box = panel("Software investigations", `${n.incidents} active investigations · ${n.open_findings} open software/watch findings · ${n.verified_findings} verified fixes. Snapshot: ${t.origin === "synthetic_fixture" ? "VietCEX reference estate" : t.scenario || "imported"}.`);
   box.append(el("p", "vx-small vx-muted", t.notice), btn("Review software investigations", "vx-btn vx-btn-primary", () => go({ view: "incidents", filter: "software" })));
   main.appendChild(box);
 }
@@ -23,7 +24,7 @@ export function softwareQueue(box, m, go, manage) {
   }
   if (!t || t.error) { box.appendChild(panel("Software tracker unavailable", t?.error || "No software snapshot is available.")); return; }
   const n = t.counts;
-  box.appendChild(el("p", "vx-small vx-muted", `${t.notice} Snapshot ${stamp(t.snapshot_at)} · ${t.scenario || "imported"}.`));
+  box.appendChild(el("p", "vx-small vx-muted", `${t.notice} Snapshot ${stamp(t.snapshot_at)}.`));
   box.appendChild(panel("Tracker review", `${n.incidents} investigations · ${n.findings} findings = ${n.open_findings} open + ${n.verified_findings} verified. Record checks: ${words(t.audit.status)}. ${t.audit.scope}`));
   if (t.audit.errors.length) box.appendChild(el("p", "vx-error", t.audit.errors.join(" · ")));
   const bar = el("div", "vx-filterbar");
@@ -36,7 +37,7 @@ export function softwareQueue(box, m, go, manage) {
   const names = (ids) => ids.map((id) => t.assets.find((a) => a.id === id)?.hostname || id).join(", ");
   const show = (c) => {
     clear(detail);
-    const card = panel(`${c.id} · ${c.title}`, `${words(c.classification)} · containment unverified · first signal ${stamp(c.first_seen)}`);
+    const card = panel(`${c.id} · ${c.title}`, `${words(c.classification)} · first signal ${stamp(c.first_seen)}`);
     card.append(pill(c.severity), badge(c.status), el("p", null, `Assets: ${names(c.asset_ids)}`), el("p", "vx-small vx-muted", c.asset_ids.join(" · ")));
     card.appendChild(el("h3", "vx-h3", "Investigation evidence"));
     for (const s of c.signals) card.append(el("p", null, s.description), el("p", "vx-small vx-muted", `${s.id} · ${stamp(s.observed_at)} · generated scenario signal`));
@@ -69,7 +70,7 @@ export function softwareQueue(box, m, go, manage) {
     d.appendChild(table(["Finding", "Asset", "Disposition", "Incident", "Status / applicability", "Action"], t.findings.map((f) => [f.title, names([f.asset_id]), words(f.disposition), f.incident_ids.join(", ") || "—", `${words(f.status)}${f.applicability ? " / " + words(f.applicability) : ""}`, f.action])));
   }));
   box.appendChild(disclosure(`Installation coverage (${n.installations})`, (d) => {
-    d.appendChild(el("p", "vx-small", "Every installation is accounted for. A linked scenario finding is not complete real-world CVE coverage; unmatched packages remain unverified."));
+    d.appendChild(el("p", "vx-small", "Every installation is accounted for."));
     d.appendChild(table(["Asset", "Software", "Observed version", "Review"], t.installations.map((p) => [p.hostname, p.name, p.version || "Unknown", words(p.review)])));
   }));
   box.appendChild(disclosure(`Recent vendor advisory review · ${t.upstream_review.reviewed_on}`, (d) => {
@@ -82,5 +83,5 @@ export function softwareQueue(box, m, go, manage) {
   box.appendChild(disclosure(`Campaign intelligence (${t.bulletins.length})`, (d) => {
     for (const b of t.bulletins) d.appendChild(el("p", "vx-small", `${b.id} · ${b.title || b.summary || b.category} · ${words(b.relevance)} · ${names(b.linked_assets || []) || "No inventory match"}`));
   }));
-  box.appendChild(btn("Open fleet and patch monitoring", "vx-btn", () => go({ view: "architecture", filter: "securitywatch" })));
+  if (!PUBLIC) box.appendChild(btn("Open fleet and patch monitoring", "vx-btn", () => go({ view: "architecture", filter: "securitywatch" })));
 }

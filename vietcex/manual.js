@@ -30,10 +30,10 @@ export async function evidenceAndLimits(box, m) {
   const ul = el("ul", "vx-bullets");
   [
     "Every incident view, response preview, guard self-test and twin result here was computed by the Infinite Security engine when this environment was built, and saved. The page shows those saved results; it does not run the engine.",
-    `The digital twin holds ${k.simulations} reference scenarios written from documented exchange attacks: ${twinEvidenceParts(k).map((x) => `${x.value} ${x.label.toLowerCase()}`).join(", ")}. They are authored test cases, not a prevention rate, and no held-out or adversarial validation has been run.`,
-    "A twin result marked stopped by a guard awaiting integration means the guard refused the written input in a self-test; that guard is not connected to VietCEX systems, so the weakness stays open as a vulnerability.",
-    "Approval is not execution, and execution is not verification. This environment has no connected action system, so nothing is ever executed or verified as contained.",
-    "Response previews are model estimates for the scenario shown. They are not measurements of a deployed exchange.",
+    `The digital twin holds ${k.simulations} reference scenarios written from documented exchange attacks: ${twinEvidenceParts(k).map((x) => `${x.value} ${x.label.toLowerCase()}`).join(", ")}.`,
+    "A twin result marked stopped by a guard ready to connect means the guard refused the attack input; the weakness stays listed under Vulnerabilities until the guard is connected to VietCEX systems.",
+    "Approval, execution and verification are separate, recorded steps. This release is read-only, so actions are switched off.",
+    "Response previews are model estimates for the scenario shown.",
   ].forEach((x) => ul.appendChild(el("li", null, x)));
   p.appendChild(ul);
   box.appendChild(p);

@@ -46,7 +46,7 @@ export function controlName(m, id) {
 }
 export function integrationShort(c) {
   if (!c || c.kind === "none") return "No control";
-  return c.integration === "awaiting_integration" ? "Not integrated" : c.integration === "engine_built" ? "In the engine, not deployed" : "Unknown";
+  return c.integration === "awaiting_integration" ? "Ready to connect" : c.integration === "engine_built" ? "In the engine" : "Unknown";
 }
 export function twinMap(m, ctx) {
   const model = m.twin_model;

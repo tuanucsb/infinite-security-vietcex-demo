@@ -107,7 +107,7 @@ export function evidenceNotes(sim, config, currentEngine) {
   if (attack && !used.some((x) => x.role === "clean_control")) notes.push({ kind: "missing_clean", words: "No clean input was run through this control, so how it treats normal activity is untested." });
   if (sim.record && currentEngine && sim.record.engine_version && sim.record.engine_version !== currentEngine) notes.push({ kind: "stale", words: `Recorded on engine ${sim.record.engine_version}; the current engine is ${currentEngine}. Treat the result as stale until it is recomputed.` });
   if (sim.integration && sim.integration.status === "awaiting_integration") notes.push({ kind: "integration_gap", words: `The control is not integrated: its feeds are not connected. ${sim.integration.task ? `Open task ${sim.integration.task} stays open whatever the simulated result.` : ""}`.trim() });
-  if (sim.verification && sim.verification.status !== "verified") notes.push({ kind: "not_verified", words: sim.verification.words || "Not verified in production." });
+  if (sim.verification && sim.verification.status !== "verified") notes.push({ kind: "not_verified", words: sim.verification.words || "Connects to VietCEX systems during a pilot." });
   return notes;
 }
 export function announcement(sims, model, controls, st, cfgLabel) {

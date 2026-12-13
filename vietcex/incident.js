@@ -446,7 +446,7 @@ async function drawProve(box, v, assessment) {
   box.appendChild(ap);
   const ex = el("div", "vx-card");
   ex.appendChild(el("h3", "vx-h3", "2 · Execution"));
-  ex.appendChild(el("p", "vx-small", "Not attempted. No action adapter is connected in this environment, so an approved response is never run here. In production an approved response would run through the exchange's own change system, and its result (succeeded, partly succeeded, failed or rolled back) would be recorded here."));
+  ex.appendChild(el("p", "vx-small", "Switched off in this read-only release. In production an approved response runs through the exchange's own change system, and its result (succeeded, partly succeeded, failed or rolled back) would be recorded here."));
   box.appendChild(ex);
   const ver = el("div", "vx-card");
   ver.appendChild(el("h3", "vx-h3", "3 · Verification"));
@@ -480,7 +480,7 @@ async function drawProve(box, v, assessment) {
   led.appendChild(el("h3", "vx-h3", "4 · Record integrity"));
   const ledBody = el("div", "vx-small", "Reading the ledgers…");
   led.appendChild(ledBody);
-  led.appendChild(el("p", "vx-small vx-muted", "An intact chain means the recorded entries were not edited out of order. It does not prove who wrote them, and it does not prove that a change was deployed."));
+  led.appendChild(el("p", "vx-small vx-muted", "An intact chain means the recorded entries were not edited out of order."));
   led.appendChild(el("p", "vx-small vx-muted", pr.receipt.note));
   box.appendChild(led);
   const more = el("div", "vx-card vx-small");

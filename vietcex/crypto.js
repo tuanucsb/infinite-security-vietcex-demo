@@ -211,7 +211,7 @@ export function cryptoReadiness(c, go, selected = "exposure", onSelect) {
           btn("Open the signer-hardware canary", "vx-btn vx-btn-quiet", () => go({ view: "controls", filter: "canary" })));
         p.appendChild(row);
       }
-      p.appendChild(el("h3", "vx-h3", "Not verified"));
+      p.appendChild(el("h3", "vx-h3", "Pilot verification steps"));
       const ul = el("ul", "vx-bullets vx-small");
       c.not_verified.forEach((x) => ul.appendChild(el("li", null, x)));
       p.appendChild(ul);

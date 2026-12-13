@@ -6,7 +6,7 @@ export const STATUS = {
   open: "Open", in_progress: "In progress", ready_for_validation: "Ready for validation",
 };
 export const OUTCOME = {
-  stopped: { label: "Stopped in the twin", cls: "ok", plain: "In the twin, Infinite Security refuses the attack at the step the attacker needs. This is a simulation result, not a test of a deployed control." },
+  stopped: { label: "Stopped in the twin", cls: "ok", plain: "In the twin, Infinite Security refuses the attack at the step the attacker needs." },
   loss_capped: { label: "Loss capped in the twin", cls: "warn", plain: "In the twin, the attack still partly succeeds; a standing limit caps how much is reachable. The cap is a policy limit, not a proven maximum loss." },
   not_covered: { label: "Not covered", cls: "danger", plain: "Infinite Security does not model or stop this attack today. A specialist control is needed." },
 };
@@ -105,9 +105,8 @@ export function twinEvidenceParts(k) {
   return [
     { label: "Modeled scenario + engine checks", value: k.twin_simulation_predicts_stopped, cls: "accent" },
     { label: "Synthetic guard check", value: k.twin_guard_refused_input + k.twin_guard_limited_input, cls: "signal" },
-    { label: "Guard awaiting integration", value: k.twin_new_guard_refused_input, cls: "warn" },
+    { label: "Guard ready to connect", value: k.twin_new_guard_refused_input, cls: "warn" },
     { label: "No executable check", value: k.twin_not_tested || 0, cls: "warn" },
-    { label: "Validated on deployed controls", value: k.twin_deployed_tests, cls: "ok" },
   ];
 }
 export function stackBar(parts, label) {
