@@ -1,70 +1,257 @@
-<!DOCTYPE html>
-<html lang="en" data-vx-mode="public">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
-  <link rel="icon" href="data:,">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Infinite Security · VietCEX security operations</title>
-  <script src="static/theme-init.js"></script>
-  <link rel="preload" href="static/assets/fonts/bricolage-grotesque-latin-500-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="static/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/styles.css">
-  <link rel="stylesheet" href="vietcex/vietcex.css">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinite Security · VietCEX security dashboard</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#112c42;--ink:#142f45;--muted:#4c6375;--line:#d9e3e9;--sea:#006c61;--light:#eff5f7;--mint:#dff5ec;--amber:#83500a;--gold:#fff2d7;--red:#9d3540;--rose:#fce7e6}
+body{margin:0;color:var(--ink);background:var(--light);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white}
+.bar,.shell{margin:auto;max-width:1460px;padding:0 3.5vw}
+.bar,.line,.identity,.choice,.number,.label{display:flex;align-items:center;gap:12px}
+.bar,.line{justify-content:space-between;flex-wrap:wrap}
+.bar{min-height:72px;padding-block:14px}
+.identity{font-size:19px;font-weight:720;letter-spacing:-.6px}
+.logo{font:700 36px/1 Georgia;color:#77e5c9}
+.tenant{color:#c6d9e8;font-weight:450;font-size:15px;border-left:1px solid #567083;padding-left:14px;margin-left:3px;letter-spacing:0}
+.status,.tag{display:inline-flex;align-items:center;gap:7px;border-radius:20px;font-size:13px;line-height:1.25;font-weight:650;padding:6px 11px}
+.status{color:#a4f4dc;background:#1a4451}
+.status:before{content:"";height:7px;width:7px;border-radius:50%;background:#77e5c9}
+.shell{display:grid;grid-template-columns:193px minmax(0,1fr);gap:32px;align-items:start;padding-block:30px}
+aside{position:sticky;top:20px}
+small,.kicker,legend,.mono{font:650 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--sea)}
+aside small{display:block;padding:8px 12px}
+nav{display:grid;gap:4px}
+a{color:var(--sea);text-underline-offset:3px}
+nav a{display:flex;align-items:center;gap:11px;padding:10px 11px;font-size:14px;color:#38536a;text-decoration:none;font-weight:600;border-radius:8px}
+nav a span{font:12px ui-monospace,monospace;color:#607589}
+nav a:hover,nav a:focus-visible,body:not(:has(:target)) nav a:first-child{background:#d9eae9;color:#005f55}
+aside p{font-size:13px;border-top:1px solid #cbdce1;padding:17px 10px;margin-top:22px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.18;letter-spacing:-.035em}
+h1{font-size:clamp(30px,3.2vw,45px);margin:7px 0}
+h2{font-size:clamp(22px,2.2vw,30px);margin:5px 0 8px}
+h3{font-size:18px;margin-bottom:4px}
+p{color:var(--muted);overflow-wrap:anywhere}
+.lead{max-width:75ch;font-size:17px}
+main{min-width:0}
+section,.metric,article{background:white;border:1px solid var(--line);border-radius:15px}
+section{padding:clamp(17px,2.2vw,30px);margin:18px 0;scroll-margin-top:14px}
+section:target{border-color:#65a99c}
+#overview{scroll-margin-top:90px}
+.metrics,.pair,.flow{display:grid;gap:14px}
+.metrics{margin:22px 0 18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric{padding:18px 20px;display:block;color:inherit;text-decoration:none}
+.metric:hover{border-color:var(--sea)}
+.metric:first-child{background:#13384b;color:white;border-color:#13384b}
+.metric:first-child small,.metric:first-child p{color:#bcdfdf}
+.number{margin:7px 0;font-size:34px;line-height:1.12;font-weight:720;letter-spacing:-1.2px}
+.number span{font-size:15px;letter-spacing:0;font-weight:500}
+.metric p,.fine,.request p,article p,.flow p{font-size:14px}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:17px}
+article{padding:18px;background:#f8fafb;border-radius:11px}
+article small{display:block;margin-bottom:8px}
+.good{color:var(--sea);background:var(--mint)}
+.review{color:var(--amber);background:var(--gold)}
+.stop{color:var(--red);background:var(--rose)}
+fieldset{border:0;padding:0;margin:18px 0 0;min-inline-size:0}
+legend{margin:0 0 9px;padding:0;color:var(--muted)}
+input{position:absolute;opacity:0;width:1px;height:1px}
+label{display:inline-block;cursor:pointer;font-size:14px;font-weight:600;padding:9px 13px;border-radius:9px;margin:0 4px 7px 0;border:1px solid #bdced7;color:#3d576b}
+label:hover{background:#e8f5f2}
+input:checked+label{background:var(--sea);border-color:var(--sea);color:white}
+input:focus-visible+label,a:focus-visible,summary:focus-visible{outline:3px solid #2785d5;outline-offset:3px}
+.states>div{display:none}
+#original:checked~.states .original,#restored:checked~.states .restored,#corrected:checked~.states .corrected,#missing:checked~.states .missing,#timely:checked~.states .timely,#late:checked~.states .late{display:block}
+.request{display:grid;align-items:center;grid-template-columns:40px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.request h3{font-size:16px;letter-spacing:-.015em}
+.letter{background:#eef3f7;border-radius:10px;color:#36536a;font:600 17px/40px ui-monospace,monospace;text-align:center}
+.note{padding:13px 16px;border-left:3px solid #178479;background:#edf8f5;color:#18574e;margin-top:15px;font-size:15px}
+.fine{margin-top:12px}
+.flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:15px 0 10px}
+.step{border-radius:9px;border:1px solid var(--line);background:#f2f6fa;position:relative;display:flex;flex-direction:column}
+.step:not(:last-child):after{content:"→";position:absolute;right:-24px;top:24%;color:#507989;font-size:19px}
+.step>div{padding:11px 13px;flex:1}
+.step>div+div{background:#e4f5ef;border-radius:0 0 9px 9px}
+.step b{display:block;font-size:15px;overflow-wrap:anywhere}
+.step small{font-size:11px;color:#415b70}
+.step>div+div small{color:var(--sea)}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+summary{cursor:pointer;line-height:1.5;font-weight:640;letter-spacing:-.015em}
+summary::marker{color:var(--sea)}
+summary .mono{margin:0 10px 0 6px;color:#587187;white-space:nowrap}
+details p{margin-top:9px;font-size:15px}
+details[open]{padding-bottom:4px}
+.track{height:13px;display:flex;border-radius:5px;overflow:hidden;margin:13px 0}
+.track span:nth-child(1){background:#17836f;width:40%}
+.track span:nth-child(2){background:#49749c;width:30%}
+.track span:nth-child(3){background:#b7c9d6;width:30%}
+strong{color:var(--ink)}
+footer{font-size:13px;color:var(--muted);padding:9px 2px 24px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:10px;background:white;color:var(--sea);padding:10px;z-index:1}
+@media(max-width:1080px){
+.shell{display:block;padding-top:12px}
+aside{position:static;margin-bottom:16px}
+aside p,aside small{display:none}
+nav{display:flex;gap:3px;flex-wrap:wrap}
+nav a{padding:7px 10px}
+nav a span{display:none}}
+@media(max-width:700px){
+.bar,.shell{padding-inline:15px}.bar{gap:8px}.tenant{font-size:13px}.status{font-size:12px}
+nav a{font-size:13px;padding:6px 8px}.lead{font-size:16px}
+.metrics{grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.metric{padding:13px}.metric:first-child{grid-column:1/-1}
+.number{font-size:26px;flex-wrap:wrap;gap:4px;margin:5px 0}.number span{font-size:13px}.metric small{letter-spacing:.4px;font-size:11px}
+.pair,.flow{grid-template-columns:1fr}.step{display:grid;grid-template-columns:1fr 1fr}.step>div+div{border-radius:0 9px 9px 0}
+.step:not(:last-child):after{content:"↓";right:50%;top:100%}
+.request{grid-template-columns:34px 1fr;gap:8px 12px}.letter{line-height:34px}.request .tag{grid-column:2;justify-self:start}
+summary .mono{margin:0 4px}label{font-size:13px;padding:9px 10px}.step>div{padding:10px}
+}
+@media(max-width:370px){.metrics{grid-template-columns:1fr}.identity{flex-wrap:wrap}.tenant{margin-left:0}}
+</style>
 </head>
-<body class="vx">
-  <a class="vx-skip" href="#vx-main">Skip to the page</a>
-  <header class="vx-top">
-    <div class="vx-wrap vx-top-in">
-      <a class="vx-brand" href="#/" id="vx-nav-brand">
-        <span class="vx-logo" aria-hidden="true">IS</span>
-        <span>Infinite Security</span>
-      </a>
-      <span class="vx-tenant">VietCEX <span class="vx-muted">/ Security operations</span></span>
-      <div class="vx-tools">
-        <span class="vx-badge vx-badge-warn">Reference exchange · synthetic data · read-only</span>
-        <button type="button" class="vx-btn" id="vx-theme-btn">Dark theme</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="vx-app-shell">
-  <aside class="vx-rail">
-    <p class="vx-rail-label">Workspace</p>
-    <nav class="vx-topnav" aria-label="Workspace pages">
-      <a href="#/" id="vx-nav-map" data-view="landing">CISO dashboard</a>
-      <a href="#page=incidents" id="vx-nav-incident" data-view="incidents">Incidents</a>
-      <a href="#page=findings" id="vx-nav-findings" data-view="findings">Vulnerabilities</a>
-      <a href="#page=twins" id="vx-nav-hacks" data-view="twins">Digital twin</a>
-      <a href="#page=controls" id="vx-nav-controls" data-view="controls">Controls</a>
-      <a href="#page=crypto" id="vx-nav-crypto" data-view="crypto">Post-quantum readiness</a>
-      <a href="#page=assurance" id="vx-nav-assurance" data-view="assurance">Assurance</a>
-      <a href="#page=response" id="vx-nav-response" data-view="response">Response center</a>
-      <span class="vx-rail-label">Reference</span>
-      <a href="#page=manual" id="vx-nav-manual" data-view="manual">Product manual</a>
-    </nav>
-    <div class="vx-rail-identity"><strong>Viewing as the CISO</strong><span>Reference persona</span></div>
-  </aside>
-  <main class="vx-main vx-wrap" id="vx-main" tabindex="-1">
-    <p class="vx-muted">Loading the engine…</p>
-  </main>
-  </div>
-
-  <footer class="vx-foot">
-    <div class="vx-wrap">VietCEX reference exchange. All data is synthetic. Results were computed by the engine when this release was built and are shown read-only; nothing here approves, deploys or changes anything.</div>
-  </footer>
-
-  <dialog class="vx-drawer" id="vx-drawer" aria-labelledby="vx-drawer-head">
-    <div class="vx-drawer-bar">
-      <div id="vx-drawer-head" class="vx-drawer-head"></div>
-      <button type="button" class="vx-btn vx-btn-primary" id="vx-drawer-back">Back to the incident (Esc)</button>
-    </div>
-    <div id="vx-drawer-body" class="vx-drawer-body"></div>
-  </dialog>
-
-  <div id="vx-announce" class="visually-hidden" aria-live="polite"></div>
-  <script type="module" src="vietcex/main.js"></script>
-</body>
-</html>
+<body>
+<a class="skip" href="#overview">Skip to dashboard</a>
+<header><div class="bar"><div class="identity"><span class="logo" aria-hidden="true">∞</span>Infinite Security<span class="tenant">VietCEX</span></div><span class="status">Synthetic examples · Read only</span></div></header>
+<div class="shell">
+<aside><small>Security operations</small>
+<nav aria-label="Dashboard sections">
+<a href="#overview"><span>01</span>Overview</a>
+<a href="#page=incidents"><span>02</span>Incidents</a>
+<a href="#page=findings"><span>03</span>Vulnerabilities</a>
+<a href="#page=twins"><span>04</span>Digital Twin</a>
+<a href="#page=controls"><span>05</span>Wallet controls</a>
+<a href="#page=crypto"><span>06</span>Cryptography</a>
+<a href="#page=assurance"><span>07</span>AI assurance</a>
+<a href="#page=response"><span>08</span>Response</a>
+<a href="#page=manual"><span>09</span>Evaluation guide</a>
+</nav>
+<p>VietCEX is a fictional exchange. Your team retains release, signing and custody authority.</p>
+</aside>
+<main>
+<div id="overview" tabindex="-1">
+<span class="kicker">CISO dashboard &nbsp; / &nbsp; Exchange risk</span>
+<h1>Where could funds be lost?</h1>
+<p class="lead">Follow a withdrawal from approval to settlement. Compare the evidence for three requests and see which one needs intervention.</p>
+</div>
+<div class="metrics">
+<a class="metric" href="#page=incidents"><small>Incident review</small><div class="number">13 <span>of 14 open</span></div><p>One alert surge was routine.</p></a>
+<a class="metric" href="#page=findings"><small>Software exposure</small><div class="number">23 <span>findings</span></div><p>6 linked investigations</p></a>
+<a class="metric" href="#page=twins"><small>Digital Twin</small><div class="number">38 <span>scenarios</span></div><p>Lab and model evidence</p></a>
+</div>
+<section>
+<div class="line"><small>Security Brain</small><span class="tag good">Advisory replay</span></div>
+<h2>Which withdrawal needs a pause?</h2>
+<p>Three requests share one account. Select a recorded variation to see which recommendation changes.</p>
+<fieldset><legend>Evidence available</legend>
+<input type="radio" name="evidence" id="original" checked><label for="original">Original requests</label>
+<input type="radio" name="evidence" id="restored"><label for="restored">Restore C’s record</label>
+<input type="radio" name="evidence" id="corrected"><label for="corrected">Correct B’s destination</label>
+<input type="radio" name="evidence" id="missing"><label for="missing">Remove B’s observation</label>
+<div class="states" aria-live="polite">
+<div class="original">
+<div class="request"><div class="letter">A</div><div><h3>Approved destination</h3><p>The request matches the independent record.</p></div><span class="tag good">No added hold</span></div>
+<div class="request"><div class="letter">B</div><div><h3>Destination changed</h3><p>The destination differs from the approval.</p></div><span class="tag stop">Restrict this request</span></div>
+<div class="request"><div class="letter">C</div><div><h3>Missing execution record</h3><p>The reviewer needs another observation.</p></div><span class="tag review">Review evidence</span></div>
+<p class="note">A can continue through normal checks. Only B has a confirmed mismatch. C needs more evidence.</p></div>
+<div class="restored">
+<div class="request"><div class="letter">A</div><div><h3>Approved destination</h3><p>The request matches the independent record.</p></div><span class="tag good">No added hold</span></div>
+<div class="request"><div class="letter">B</div><div><h3>Destination changed</h3><p>The destination differs from the approval.</p></div><span class="tag stop">Restrict this request</span></div>
+<div class="request"><div class="letter">C</div><div><h3>Approved destination</h3><p>The request matches the independent record.</p></div><span class="tag good">No added hold</span></div>
+<p class="note">C can return to ordinary processing. B still differs from its approval.</p></div>
+<div class="corrected">
+<div class="request"><div class="letter">A</div><div><h3>Approved destination</h3><p>The request matches the independent record.</p></div><span class="tag good">No added hold</span></div>
+<div class="request"><div class="letter">B</div><div><h3>Approved destination</h3><p>The request matches the independent record.</p></div><span class="tag good">No added hold</span></div>
+<div class="request"><div class="letter">C</div><div><h3>Missing execution record</h3><p>The reviewer needs another observation.</p></div><span class="tag review">Review evidence</span></div>
+<p class="note">B now matches its approval. The missing record on C remains unresolved.</p></div>
+<div class="missing">
+<div class="request"><div class="letter">A</div><div><h3>Approved destination</h3><p>The request matches the independent record.</p></div><span class="tag good">No added hold</span></div>
+<div class="request"><div class="letter">B</div><div><h3>Observation unavailable</h3><p>The destination cannot be confirmed.</p></div><span class="tag review">Review evidence</span></div>
+<div class="request"><div class="letter">C</div><div><h3>Missing execution record</h3><p>The reviewer needs another observation.</p></div><span class="tag review">Review evidence</span></div>
+<p class="note">B moves to review because the mismatch can no longer be confirmed. A remains clear.</p></div>
+</div></fieldset>
+<p class="fine">These recommendations illustrate a review. This page cannot authorize a release, pause a withdrawal or sign a transaction.</p>
+</section>
+<section id="page=incidents">
+<small>Incident review</small>
+<h2>From a warning to a financial consequence</h2>
+<p>Open a case to trace a possible route to loss. Each blue box shows a component. The green row shows a defense to verify. The diagrams illustrate dependencies and do not establish an actual loss.</p>
+<details open><summary><span class="mono">Case 01</span>Hot wallet exposed by an AI-assisted change</summary><div class="flow"><div class="step"><div><small>Source</small><b>AI-assisted work</b></div><div><small>Prevent</small><b>Task scope</b></div></div><div class="step"><div><small>Dependency</small><b>Release service</b></div><div><small>Detect or contain</small><b>Change review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Hot wallet</b></div><div><small>Verify or recover</small><b>Payment verification</b></div></div></div><p>An unintended payout could follow a change to withdrawal handling. Review the affected release and the approved destination.</p></details>
+<details><summary><span class="mono">Case 02</span>Customer records crossing a data boundary</summary><div class="flow"><div class="step"><div><small>Source</small><b>Customer records</b></div><div><small>Prevent</small><b>Access review</b></div></div><div class="step"><div><small>Dependency</small><b>Export service</b></div><div><small>Detect or contain</small><b>Data minimization</b></div></div><div class="step"><div><small>Exposed operation</small><b>External recipient</b></div><div><small>Verify or recover</small><b>Delivery audit</b></div></div></div><p>Exposure could create investigation and notification costs. Confirm what actually left the approved environment.</p></details>
+<details><summary><span class="mono">Case 03</span>Cold-wallet signing change</summary><div class="flow"><div class="step"><div><small>Source</small><b>Treasury request</b></div><div><small>Prevent</small><b>Destination ownership</b></div></div><div class="step"><div><small>Dependency</small><b>Approval device</b></div><div><small>Detect or contain</small><b>Independent approval</b></div></div><div class="step"><div><small>Exposed operation</small><b>Offline vault</b></div><div><small>Verify or recover</small><b>Settlement check</b></div></div></div><p>A transfer to the wrong destination could put treasury principal at risk. Reconcile the instruction with independent custody evidence.</p></details>
+<details><summary><span class="mono">Case 04</span>Disputed customer payout</summary><div class="flow"><div class="step"><div><small>Source</small><b>Customer session</b></div><div><small>Prevent</small><b>Identity verification</b></div></div><div class="step"><div><small>Dependency</small><b>Payout request</b></div><div><small>Detect or contain</small><b>Destination review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Bank settlement</b></div><div><small>Verify or recover</small><b>Bank confirmation</b></div></div></div><p>An unauthorized payout could require reimbursement. Compare the customer instruction with the settlement record.</p></details>
+<details><summary><span class="mono">Case 05</span>Unrecorded emergency access</summary><div class="flow"><div class="step"><div><small>Source</small><b>Emergency identity</b></div><div><small>Prevent</small><b>Access approval</b></div></div><div class="step"><div><small>Dependency</small><b>Admin session</b></div><div><small>Detect or contain</small><b>Session evidence</b></div></div><div class="step"><div><small>Exposed operation</small><b>Management service</b></div><div><small>Verify or recover</small><b>Revocation review</b></div></div></div><p>An unverified change could interrupt operations. Identify the owner and confirm that access ended.</p></details>
+<details><summary><span class="mono">Case 06</span>Routine activity behind an alert surge</summary><div class="flow"><div class="step"><div><small>Source</small><b>Scheduled work</b></div><div><small>Prevent</small><b>Maintenance record</b></div></div><div class="step"><div><small>Dependency</small><b>Monitoring</b></div><div><small>Detect or contain</small><b>Scope check</b></div></div><div class="step"><div><small>Exposed operation</small><b>Operations queue</b></div><div><small>Verify or recover</small><b>Completion review</b></div></div></div><p>The recorded maintenance explained the alerts. No direct loss was established and no additional interruption was recommended.</p></details>
+<details><summary><span class="mono">Case 07</span>Trading session under review</summary><div class="flow"><div class="step"><div><small>Source</small><b>Session service</b></div><div><small>Prevent</small><b>Identity check</b></div></div><div class="step"><div><small>Dependency</small><b>Trading API</b></div><div><small>Detect or contain</small><b>Order review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Order book</b></div><div><small>Verify or recover</small><b>Trade reconciliation</b></div></div></div><p>Unauthorized orders could create trading losses. Confirm session ownership and reconcile affected trades.</p></details>
+<details><summary><span class="mono">Case 08</span>Backup outside the approved location</summary><div class="flow"><div class="step"><div><small>Source</small><b>Backup service</b></div><div><small>Prevent</small><b>Access scope</b></div></div><div class="step"><div><small>Dependency</small><b>Object storage</b></div><div><small>Detect or contain</small><b>Storage review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Data boundary</b></div><div><small>Verify or recover</small><b>Transfer evidence</b></div></div></div><p>An unexpected copy could create response costs. Confirm the storage location and who could read it.</p></details>
+<details><summary><span class="mono">Case 09</span>Deposit credit without confirmation</summary><div class="flow"><div class="step"><div><small>Source</small><b>Deposit event</b></div><div><small>Prevent</small><b>Source check</b></div></div><div class="step"><div><small>Dependency</small><b>Credit service</b></div><div><small>Detect or contain</small><b>Settlement confirmation</b></div></div><div class="step"><div><small>Exposed operation</small><b>Customer balance</b></div><div><small>Verify or recover</small><b>Balance reconciliation</b></div></div></div><p>A premature credit could create a deficit. Compare the ledger with independent settlement evidence.</p></details>
+<details><summary><span class="mono">Case 10</span>AI worker changes an approved step</summary><div class="flow"><div class="step"><div><small>Source</small><b>Work request</b></div><div><small>Prevent</small><b>Approved purpose</b></div></div><div class="step"><div><small>Dependency</small><b>Automation service</b></div><div><small>Detect or contain</small><b>Change confirmation</b></div></div><div class="step"><div><small>Exposed operation</small><b>Withdrawal review</b></div><div><small>Verify or recover</small><b>Outcome review</b></div></div></div><p>An unintended operation could reach a payout. Confirm that the observed action matches the approved task.</p></details>
+<details><summary><span class="mono">Case 11</span>Approval ownership changed</summary><div class="flow"><div class="step"><div><small>Source</small><b>Duty roster</b></div><div><small>Prevent</small><b>Role review</b></div></div><div class="step"><div><small>Dependency</small><b>Approval service</b></div><div><small>Detect or contain</small><b>Independent approval</b></div></div><div class="step"><div><small>Exposed operation</small><b>Wallet limits</b></div><div><small>Verify or recover</small><b>Limit verification</b></div></div></div><p>A disputed change could expose additional funds. Confirm who held authority at the time.</p></details>
+<details><summary><span class="mono">Case 12</span>Transport protection changed</summary><div class="flow"><div class="step"><div><small>Source</small><b>Service identity</b></div><div><small>Prevent</small><b>Approved profile</b></div></div><div class="step"><div><small>Dependency</small><b>Encrypted connection</b></div><div><small>Detect or contain</small><b>Peer validation</b></div></div><div class="step"><div><small>Exposed operation</small><b>Customer service</b></div><div><small>Verify or recover</small><b>Connection review</b></div></div></div><p>An unexpected change could create recovery costs. Verify the negotiated connection at both ends.</p></details>
+<details><summary><span class="mono">Case 13</span>Mobile session integrity in question</summary><div class="flow"><div class="step"><div><small>Source</small><b>Mobile app</b></div><div><small>Prevent</small><b>App integrity</b></div></div><div class="step"><div><small>Dependency</small><b>Customer session</b></div><div><small>Detect or contain</small><b>Session verification</b></div></div><div class="step"><div><small>Exposed operation</small><b>Withdrawal request</b></div><div><small>Verify or recover</small><b>Payment confirmation</b></div></div></div><p>A disputed withdrawal could lead to reimbursement. Confirm the customer instruction independently.</p></details>
+<details><summary><span class="mono">Case 14</span>Conflicting evidence on case closure</summary><div class="flow"><div class="step"><div><small>Source</small><b>Monitoring source</b></div><div><small>Prevent</small><b>Source validation</b></div></div><div class="step"><div><small>Dependency</small><b>Evidence store</b></div><div><small>Detect or contain</small><b>Evidence comparison</b></div></div><div class="step"><div><small>Exposed operation</small><b>Case review</b></div><div><small>Verify or recover</small><b>Independent confirmation</b></div></div></div><p>Premature closure could increase recovery time. Obtain a second observation before closing the case.</p></details>
+</section>
+<section id="page=findings">
+<small>Software exposure</small><h2>Which findings need investigation?</h2>
+<p>Six investigations connect software findings with affected services. A scanner report alone cannot establish that funds are exposed.</p>
+<details open><summary><span class="mono">Review 01</span>Back-office software exposure</summary><div class="flow"><div class="step"><div><small>Source</small><b>Server package</b></div><div><small>Prevent</small><b>Version check</b></div></div><div class="step"><div><small>Dependency</small><b>Back-office service</b></div><div><small>Detect or contain</small><b>Access review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Staff operations</b></div><div><small>Verify or recover</small><b>Independent rescan</b></div></div></div><p>Review affected software and staff access. Remediation costs are possible. A route to funds remains unconfirmed.</p></details>
+<details><summary><span class="mono">Review 02</span>Unexpected remote access</summary><div class="flow"><div class="step"><div><small>Source</small><b>Support request</b></div><div><small>Prevent</small><b>Caller verification</b></div></div><div class="step"><div><small>Dependency</small><b>Staff endpoint</b></div><div><small>Detect or contain</small><b>Session review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Support service</b></div><div><small>Verify or recover</small><b>Access removal</b></div></div></div><p>Check whether the session was authorized and which records were in scope. Recovery work could interrupt support.</p></details>
+<details><summary><span class="mono">Review 03</span>Trading service interruption</summary><div class="flow"><div class="step"><div><small>Source</small><b>Container package</b></div><div><small>Prevent</small><b>Build review</b></div></div><div class="step"><div><small>Dependency</small><b>Trading API</b></div><div><small>Detect or contain</small><b>Service health</b></div></div><div class="step"><div><small>Exposed operation</small><b>Order handling</b></div><div><small>Verify or recover</small><b>Recovery test</b></div></div></div><p>An outage could interrupt trading. Confirm whether the affected version was running when the service failed.</p></details>
+<details><summary><span class="mono">Review 04</span>Compute worker investigation</summary><div class="flow"><div class="step"><div><small>Source</small><b>Worker image</b></div><div><small>Prevent</small><b>Image review</b></div></div><div class="step"><div><small>Dependency</small><b>Compute cluster</b></div><div><small>Detect or contain</small><b>Permission review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Hosted services</b></div><div><small>Verify or recover</small><b>Workload validation</b></div></div></div><p>Confirm the affected workloads before scheduling recovery. A software finding cannot establish which services were reached.</p></details>
+<details><summary><span class="mono">Review 05</span>Suspicious attachment on a disconnected laptop</summary><div class="flow"><div class="step"><div><small>Source</small><b>Document</b></div><div><small>Prevent</small><b>Attachment review</b></div></div><div class="step"><div><small>Dependency</small><b>Staff laptop</b></div><div><small>Detect or contain</small><b>Device isolation</b></div></div><div class="step"><div><small>Exposed operation</small><b>Finance workflow</b></div><div><small>Verify or recover</small><b>Fresh device check</b></div></div></div><p>The device status is uncertain. Confirm its condition before relying on the finance workflow.</p></details>
+<details><summary><span class="mono">Review 06</span>Unexpected administrator access</summary><div class="flow"><div class="step"><div><small>Source</small><b>Admin account</b></div><div><small>Prevent</small><b>Identity review</b></div></div><div class="step"><div><small>Dependency</small><b>Access host</b></div><div><small>Detect or contain</small><b>Session review</b></div></div><div class="step"><div><small>Exposed operation</small><b>Operations service</b></div><div><small>Verify or recover</small><b>Access confirmation</b></div></div></div><p>Unexpected access could create service recovery costs. Verify the owner and affected operations.</p></details>
+</section>
+<section id="page=twins">
+<small>Digital Twin</small><h2>What changes when a safeguard is added?</h2>
+<div class="pair"><article><small>Reconstructed baseline</small><h3>6 gaps in coverage</h3><p>In six selected examples the earlier record showed no applicable check.</p></article>
+<article><small>Candidate safeguard</small><h3>6 test inputs rejected</h3><p>Each candidate rejected its synthetic input. Integration and independent validation remain open.</p></article></div>
+<details><summary>How strong is the evidence across all 38 scenarios?</summary><p>Four examples use model predictions, nine use existing checks on synthetic inputs, 21 use candidate checks awaiting integration and four are untested. None has been validated in a live deployment.</p></details>
+</section>
+<section id="page=controls">
+<small>Wallet controls</small><h2>Can treasury meet the queue?</h2>
+<div class="pair"><article><small>Hot wallet · 100 confirmed units</small>
+<div class="track" aria-hidden="true"><span></span><span></span><span></span></div>
+<h3>40 available above reserve</h3><p>30 units are committed or outgoing. Another 30 must stay in reserve. The withdrawal queue needs 60 units.</p></article>
+<article><small>Cold wallet · Refill pending</small><h3>20 units short today</h3><p>If the 15-unit refill settles in time, the gap falls to five. A second refill was suppressed in the example.</p></article></div>
+<details><summary>What if the destination or approval changes?</summary><p>The simulated review flagged a changed destination and left a separate incomplete approval unresolved. A settlement reversal reopened reconciliation. No live custody provider or hardware signer was connected.</p></details>
+<details><summary>What is the six-month risk of losing money?</summary><p>Unknown for a real exchange. A credible estimate needs its exposure, loss history, recoveries and evidence of which safeguards worked. The incidents here are examples and cannot establish loss frequency.</p></details>
+</section>
+<section id="page=crypto">
+<small>Cryptography</small><h2>What depends on a signing change?</h2>
+<p>Trace the affected service before planning a migration. A supported algorithm alone cannot establish readiness.</p>
+<div class="flow"><div class="step"><div><small>Source</small><b>Release artifact</b></div><div><small>Prevent</small><b>Origin verification</b></div></div><div class="step"><div><small>Dependency</small><b>Signing service</b></div><div><small>Detect or contain</small><b>Authorized signer</b></div></div><div class="step"><div><small>Exposed operation</small><b>Dependent application</b></div><div><small>Verify or recover</small><b>Independent verification</b></div></div></div>
+<details><summary>What would establish post-quantum readiness?</summary><p>Identify the cryptography in use, confirm compatibility with each dependent service and verify a staged transition and recovery. This walkthrough makes no certification or migration claim.</p></details>
+</section>
+<section id="page=assurance">
+<small>AI Immune System</small><h2>Did prior experience improve the decision?</h2>
+<p>In a separate replay, reviewed memory recognized 12 of 12 repeated mismatches. It added no detections and no extra restrictions. The open question is whether finding the earlier review saves analysts time.</p>
+<details><summary>What should an exchange measure?</summary><p>Compare the same cases with and without the prior review. Record missed cases, unnecessary interruptions and reviewer time. A previous result cannot authorize a new transaction.</p></details>
+</section>
+<section id="page=response">
+<small>Response verification</small><h2>Was the pause confirmed before commitment?</h2>
+<p>Two local recordings used a changed recipient and a clean comparison. A separate process on the same machine checked both requests.</p>
+<fieldset><legend>Choose a recording</legend>
+<input type="radio" name="timing" id="timely" checked><label for="timely">On-time observation</label>
+<input type="radio" name="timing" id="late"><label for="late">Delayed observation</label>
+<div class="states" aria-live="polite">
+<div class="timely"><p class="note">The observer confirmed the simulated pause before the deadline. The clean comparison stayed clear.</p></div>
+<div class="late"><p class="note">The pause was acknowledged, but confirmation arrived too late. This run gets no prevention credit. The clean comparison stayed clear.</p></div>
+</div></fieldset>
+<p class="fine">Both simulated pauses were reversed. Separate high-volume tests interrupted legitimate requests. These examples cannot predict performance at an exchange.</p>
+</section>
+<section id="page=manual">
+<small>Evaluation guide</small><h2>What should a pilot prove?</h2>
+<p>Choose one withdrawal route. Compare the same cases under the existing process and the proposed review. Include both a changed request and ordinary traffic.</p>
+<div class="pair"><article><small>01 · Understand</small><h3>Map the route</h3><p>Identify the systems, accountable teams and last reversible step.</p></article>
+<article><small>02 · Observe</small><h3>Check operational evidence</h3><p>Identify missing or stale observations in existing monitoring reports.</p></article>
+<article><small>03 · Evaluate</small><h3>Review the change</h3><p>Use minimized scanner and release summaries. Keep source and keys inside the exchange.</p></article>
+<article><small>04 · Decide</small><h3>Measure the outcome</h3><p>Compare verified interventions, ordinary withdrawals interrupted and time spent reviewing each case.</p></article></div>
+<p class="fine">This dashboard displays fixed examples. It has no live data connection. The exchange owns all approvals and execution.</p>
+</section>
+<footer>Infinite Security &nbsp; / &nbsp; VietCEX reference exchange &nbsp; · &nbsp; 13 December 2026 &nbsp; · &nbsp; <a href="#overview">Back to overview ↑</a></footer>
+</main></div>
+</body></html>
