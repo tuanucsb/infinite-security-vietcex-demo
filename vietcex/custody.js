@@ -1,3 +1,5 @@
+import { S,writeHash } from "./state.js";
+import { assetMap } from "./map.js";
 import { snapshot } from "./custody-data.js";
 import { el, btn, clear, pageHead } from "./util.js";
 import { panel, table } from "./ui.js";
@@ -122,7 +124,7 @@ export function executive(go){
     metric("Loss after four fixes",pct(improved.prob),"Simulate changes",nav(go,"risk","fixes")));
   const bar=row();
   bar.append(action("Explore wallet risk",nav(go,"custody"),true),action("Compare controls",nav(go,"risk","fixes")),
-    action("AI defense performance",nav(go,"withdrawals")),action("Compliance review",nav(go,"compliance","01")));
+    action("AI defense performance",nav(go,"timing")),action("Compliance review",nav(go,"compliance","01")));
   box.append(split(),grid,bar);
   return box;
 }
@@ -172,8 +174,14 @@ export function custody(main,go,filter=""){
   const order=choice("Sort assets",[["rank","Largest holding"],["expected","Expected loss"],["prob","Loss probability"],["hotRisk","Hot expected loss"],["coldRisk","Cold expected loss"],["symbol","Symbol A–Z"]],filter==="expected"?"expected":"rank");
   const rows=el("div"),count=el("p","vx-small");
   count.setAttribute("aria-live","polite");
-  const reset=()=>{query.value="";book.value="";order.value="rank";draw();};
-  tools.append(query,book,order,action("Reset",reset));
+  const saved=S.view==="custody"?S.extra||{}:{};
+  let number=Math.max(1,parseInt(saved.n,10)||1),mapped=saved.map==="1";
+  query.value=saved.q||"";
+  for(const [field,v] of [[order,saved.sort],[book,saved.book]])if(v&&[...field.options].some(o=>o.value===v))field.value=v;
+  const switcher=action("Portfolio map",()=>{mapped=!mapped;draw()});
+  const selectAsset=a=>go({view:"custody",filter:a.symbol,extra:S.extra});
+  const reset=()=>{number=1;mapped=false;query.value="";book.value="";order.value="rank";draw();};
+  tools.append(query,book,order,switcher,action("Reset",reset));
   function draw(){
     const match=query.value.trim().toLowerCase();
     const items=base.assets.filter(a=>(!book.value||a.book===book.value)&&
@@ -182,10 +190,17 @@ export function custody(main,go,filter=""){
     items.sort((a,b)=>key==="symbol"?a.symbol.localeCompare(b.symbol):key==="rank"?a.rank-b.rank:b[key]-a[key]||a.rank-b.rank);
     count.textContent=items.length+" of 100 assets · "+cash(sum(items,total))+" shown · "+cash(sum(items,a=>a.mean))+" expected loss";
     clear(rows);
+    const pages=Math.max(1,Math.ceil(items.length/10)); number=Math.min(pages,number);
+    switcher.textContent=mapped?"Asset table":"Portfolio map";
+    if(S.view==="custody"){
+      S.extra={q:query.value,book:book.value,sort:order.value,n:String(number),map:mapped?"1":""};
+      writeHash();
+    }
     if(!items.length){rows.append(note("No matching assets. Clear the search or reset the group."));return;}
-    const list=items.map(a=>{
+    if(mapped){rows.append(assetMap(items,selectAsset));return}
+    const list=items.slice((number-1)*10,number*10).map(a=>{
       const name=el("div","cr-title");
-      name.append(action(a.symbol+" →",nav(go,"custody",a.symbol)),el("small",null,a.rank+" · "+a.name));
+      name.append(action(a.symbol+" →",()=>selectAsset(a)),el("small",null,a.rank+" · "+a.name));
       const leg=s=>{
         const e=el("div","cr-num");
         e.append(el("b",null,cash(a[s])),el("small",null,cash(a[s+"Risk"])+" risk"));
@@ -194,8 +209,17 @@ export function custody(main,go,filter=""){
       return [name,cash(total(a)),leg("hot"),leg("cold"),pct(a.prob),cash(a.mean),rankTag(a)];
     });
     rows.append(dataTable(["Asset","Holding","Hot · 5%","Cold · 95%","6m loss chance","6m expected loss","Priority"],list));
+    const pager=row();
+    for(const [text,delta] of [["Previous",-1],["Next",1]]){
+      const b=action(text,()=>{number+=delta;draw();tools.scrollIntoView({block:"start"})});
+      b.disabled=number+delta<1||number+delta>pages;
+      pager.append(b);
+      if(delta===-1)pager.append(note("Page "+number+" of "+pages));
+    }
+    rows.append(pager);
   }
-  query.addEventListener("input",draw);book.addEventListener("change",draw);order.addEventListener("change",draw);
+  const refresh=()=>{number=1;draw()};
+  query.addEventListener("input",refresh);book.addEventListener("change",refresh);order.addEventListener("change",refresh);
   box.append(tools,count,note("Risk under each balance means six-month expected loss. High starts at $10,000 total expected loss, elevated at $1,000. Amounts round to the nearest dollar."),rows);
   main.append(box);draw();
 }
@@ -212,17 +236,28 @@ function detail(main,a,go){
   const [group,fields,rule,check]=books[a.book];
   const bar=row();
   const select=choice("Switch asset",base.assets.map(i=>[i.symbol,i.symbol+" · "+i.name]),a.symbol);
-  select.addEventListener("change",()=>go({view:"custody",filter:select.value}));
-  bar.append(action("← All assets",nav(go,"custody")),select,action("Compare portfolio controls",nav(go,"risk","fixes")));
+  select.addEventListener("change",()=>go({view:"custody",filter:select.value,extra:S.extra}));
+  bar.append(action("← Asset list",()=>go({view:"custody",extra:S.extra})),select,action("Compare portfolio controls",nav(go,"risk","fixes")));
   main.append(bar,pageHead("Wallet risk · "+group,a.symbol+" · "+a.name,
     cash(total(a))+" in custody · "+pct(total(a)/funds)+" of the portfolio · "+pct(a.prob)+" chance of a custody loss over six months"));
   const focus=panel("What needs review?","For "+a.symbol+", verify "+fields+". "+check);
+  const compare=el("div","ex-compare");
+  for(const side of ["hot","cold"]){
+    const leg=el("div","ex-compare-leg");
+    const progress=el("progress");progress.max=a.mean;progress.value=a[side+"Risk"];
+    progress.setAttribute("aria-label",side+" share of expected loss");
+    leg.append(el("strong",null,sideName(side)+" · "+cash(a[side])),
+      note(cash(a[side+"Risk"])+" expected loss · "+pct(a[side+"Risk"]/a.mean)+" of this asset’s modeled loss"),progress);
+    compare.append(leg);
+  }
+  main.append(compare);
   const groupList=el("details","cr-method");
   groupList.append(el("summary",null,"Shared exposure · "+a.pool.group.length+" assets · "+cash(a.pool.value)),
     note("Each modeled loss selects this group with "+pct(a.pool.weight)+" probability. One shared control failure can affect these holdings together."));
   const related=row();
   for(const other of a.pool.group) related.append(action(other.symbol,nav(go,"custody",other.symbol)));
   groupList.append(related);
+  groupList.append(note("These assets share an assumed control. Review all affected holdings together, without adding overlapping exposures twice."));
   focus.append(groupList,assumptions());main.appendChild(focus);
   const pair=el("div","cr-legs");
   for(const side of ["hot","cold"]){

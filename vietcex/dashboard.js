@@ -5,7 +5,7 @@ import { hint, fact } from "./product.js";
 import { PUBLIC, release } from "./mode.js";
 import { softwareSummary } from "./softwareincidents.js";
 import { bySeverity, byPriority, pill, panel, table, stackBar, legend, countRows, activity, outcomeChip, OUTCOME, twinEvidenceParts } from "./ui.js";
-const cisoChat = PUBLIC ? null : (await import("./ciso-chat.js")).cisoChat;
+const cisoChat = null;
 const REFERENCE = "SOC-VN-01";
 export function queuedWithdrawals(c) {
   if (!c) return null;

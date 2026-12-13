@@ -102,7 +102,7 @@ export function softwareQueue(box, m, go, manage, selected) {
   if (!PUBLIC) box.appendChild(btn("Open fleet and patch monitoring", "vx-btn", () => go({ view: "architecture", filter: "securitywatch" })));
 }
 
-export function softwareFindings(main, tracker) {
+export function softwareFindings(main, tracker, selected) {
   if (!tracker?.findings?.length) return;
   const list = disclosure(`Software findings (${tracker.findings.length}) · View details`, (body) => {
     body.appendChild(el("p", "vx-small", "Select a finding for its recommended action. A finding can require remediation without an associated incident."));
@@ -111,6 +111,7 @@ export function softwareFindings(main, tracker) {
       const item = disclosure(`${f.priority} · ${f.title.replace(" :", ":")} · ${assets.get(f.asset_id) || f.asset_id}`, (d) => {
         d.append(el("p", "vx-small vx-muted", [f.id, f.advisory_id || f.provider_finding_id || words(f.kind), words(f.status), words(f.disposition)].join(" · ")),
           el("p", "vx-small", [f.service, f.owner, f.source, f.evidence_state].filter(Boolean).join(" · ")),
+          el("p",null,f.applicability==="unknown"?"Applicability is unresolved. Match the deployed component and version to the advisory before counting this as an affected system.":f.applicability==="affected"?"An affected component requires review. This evidence alone cannot show whether customer activity was compromised.":"Check the reported configuration against the current asset record. Confirm the change independently before closure."),
           el("p", null, f.action));
         d.appendChild(softwareGraph(f, tracker, assets.get(f.asset_id) || f.service));
         if (f.applicability) d.appendChild(el("p", "vx-small", f.applicability));
@@ -121,8 +122,19 @@ export function softwareFindings(main, tracker) {
           d.appendChild(link);
         }
       });
+      const permalink=el("a","vx-link","Open standalone finding →");
+      permalink.href="#page=findings&software="+encodeURIComponent(f.id);
+      item.appendChild(permalink);
+      if(f.id===selected){
+        item.open=true;
+        requestAnimationFrame(()=>{if(item.isConnected)item.scrollIntoView({block:"start"})});
+      }
       body.appendChild(item);
     }
   });
+  if(selected){
+    list.open=true;
+    if(!tracker.findings.some(f=>f.id===selected))main.appendChild(el("p","vx-review-advice","That software record is unavailable. Choose a finding below."));
+  }
   main.appendChild(list);
 }

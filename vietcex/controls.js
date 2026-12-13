@@ -3,7 +3,7 @@ import { el, btn, clear, pageHead } from "./util.js";
 import { disclosure, hint } from "./product.js";
 import { panel, table, pill, outcomeChip, decisionChip, guardResult, proofPanel, STEP_LABEL } from "./ui.js";
 import { PUBLIC, release } from "./mode.js";
-const cisoChat = PUBLIC ? null : (await import("./ciso-chat.js")).cisoChat;
+const cisoChat = null;
 const STATE_CLS = { acting: "ok", idle: "muted", bad: "danger" };
 export function render(main, m, go) {
   const openCase = (id, step) => go({ view: "incident", incident: id, step: step || "overview", evidence: [], coa: null });

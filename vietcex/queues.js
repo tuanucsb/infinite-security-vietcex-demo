@@ -1,5 +1,6 @@
 import { controlGraph } from "./evidence.js";
-import { S } from "./state.js";
+import {finding as explainFinding} from "./desk.js";
+import { S,hashFor } from "./state.js";
 import { request } from "./api.js";
 import { el, btn, clear, pageHead, announce, tabs } from "./util.js";
 import { hint, disclosure, fact, ACTION_COPY } from "./product.js";
@@ -64,7 +65,7 @@ function liveQueue(box, m, openCase) {
       title.append(top, el("div", "vx-small vx-muted", `${c.id} · ${c.type} · ${badge(c.status).textContent}`));
       title.appendChild(disclosure("Linked records", (d) => d.appendChild(el("p", "vx-small", `${c.alerts} alerts → ${c.origins} origins · ${c.related.length} related incident(s) · ${c.finding_ids.length} vulnerabilit${c.finding_ids.length === 1 ? "y" : "ies"} · ${c.twin_related.length} simulation(s)`))));
       return [hint(String(c.priority.rank), `${c.priority.reasons.join(" · ")}. ${c.priority.ahead_because || ""} ${c.priority.rule}`), title,
-        el("span", "vx-small", c.state.headline), c.owner, el("span", "vx-small", c.next_action.text)];
+        el("span", "vx-small", c.state.headline), c.owner, el("span", "vx-small", c.next_action.text+" · Suggested team: "+c.specialist)];
     })));
   };
   [search.input, sev.input, scope.input].forEach((n) => n.addEventListener("input", draw));
@@ -97,8 +98,9 @@ function simQueue(box, m, go, openCase) {
 export function findings(main, m, go) {
   const openCase = (id) => go({ view: "incident", incident: id, step: "overview", evidence: [], coa: null });
   head(main, "Vulnerabilities", "Weaknesses that are still open, from two sources: controls that failed in an incident's assessment, and control and modeling gaps identified from historical reference scenarios. Severity is a remediation priority, not a CVSS score.");
-  softwareSummary(main, m, go);
-  softwareFindings(main, m.software_tracker);
+  const background=el("details","ex-more");background.appendChild(el("summary",null,"Software investigations and scanner findings"));main.appendChild(background);softwareSummary(background, m, go);
+  softwareFindings(background, m.software_tracker, S.extra.software);
+  if(S.extra.software)background.open=true;
   if (!PUBLIC) main.appendChild(btn("Security watch · software, updates and external threats", "vx-btn", () => go({ view: "architecture", filter: "securitywatch" })));
   main.appendChild(disclosure("How this list is chosen", (d) => {
     const ul = el("ul", "vx-list vx-small");
@@ -116,6 +118,16 @@ export function findings(main, m, go) {
   const sev = selectField("Severity", [["all", "All severities"], ["Critical", "Critical"], ["High", "High"], ["Medium", "Medium"]], initialSev);
   const src = selectField("Found by", [["all", "All sources"], ["control", "Incident assessments"], ["twin", "Digital twin"]], ["twin", "control"].includes(S.filter) ? S.filter : "all");
   const stage = selectField("Stage", [["all", "All open"], ...m.finding_states.map((s) => [s, STATUS[s]])], "all");
+  const fields={q:search.input,sev:sev.input,src:src.input,stage:stage.input};
+  for(const [key,input] of Object.entries(fields)){
+    if(S.extra[key] && (key==="q"||[...input.children].some(o=>o.value===S.extra[key])))input.value=S.extra[key];
+  }
+  function remember(id,push){
+    if(!push&&S.extra.software)return;
+    S.extra={finding:id,...Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.value]))};
+    const h=hashFor(S);
+    if(h!==location.hash)history[push&&history.pushState?"pushState":"replaceState"](null,"",h);
+  }
   bar.append(search.node, sev.node, src.node, stage.node);
   main.appendChild(bar);
   const layout = el("div", "vx-split");
@@ -126,12 +138,17 @@ export function findings(main, m, go) {
   main.appendChild(layout);
   function pick(f, scroll) {
     S.finding = f.id;
+    remember(f.id,scroll);
+    for(const b of listBox.querySelectorAll("[data-record]")){
+      if(b.dataset.record===f.id)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");
+    }
     clear(detail);
     detail.append(el("p", "vx-eyebrow", `${f.id} · ${f.source_kind === "twin" ? "Found by the digital twin" : `Found in the assessment of ${f.case_id}`}`), el("h2", "vx-h2", f.title));
     const row = el("div", "vx-row");
     row.append(pill(f.severity), badge(f.status), el("span", "vx-small", `Owner: ${f.owner}`), hint("Severity basis", "A remediation priority set from the affected control and what it protects. It is not a CVE or CVSS rating."));
     detail.appendChild(row);
     detail.append(el("h3", "vx-h3", "What it means"), el("p", null, f.meaning));
+    detail.appendChild(explainFinding(f));
     detail.appendChild(controlGraph(f));
     detail.append(el("h3", "vx-h3", "How to fix it"), el("p", null, f.remediation));
     detail.append(el("h3", "vx-h3", "What proves the fix"), el("p", null, f.verification));
@@ -146,7 +163,7 @@ export function findings(main, m, go) {
       f.related_findings.forEach((r) => {
         const row = el("div", "vx-link-row");
         const other = m.findings.find((x) => x.id === r.id);
-        row.append(btn(`${r.id} · ${r.title}`, "vx-btn vx-btn-quiet", () => { if (other) pick(other, true); }), el("p", "vx-small", r.why));
+        row.append(btn(`${r.id} · ${r.title}`, "vx-btn vx-btn-quiet", () => { if (other) go({view:"findings",extra:{finding:other.id}}); }), el("p", "vx-small", r.why));
         detail.appendChild(row);
       });
     }
@@ -187,15 +204,21 @@ export function findings(main, m, go) {
     clear(listBox);
     listBox.appendChild(el("p", "vx-small vx-muted", `${rows.length} of ${m.findings.length} open vulnerabilities${caseFilter ? ` linked to ${caseFilter}` : ""} · ${m.coverage_gaps.length} coverage gaps listed below`));
     if (caseFilter) listBox.appendChild(btn("Show all incidents", "vx-btn vx-btn-quiet", () => { S.filter = ""; draw(); }));
-    if (!rows.length) { emptyWithReset(listBox, "No vulnerabilities match these filters.", [search, sev, src, stage], draw); clear(detail); return; }
+    if (!rows.length) { remember("",false); emptyWithReset(listBox, "No vulnerabilities match these filters.", [search, sev, src, stage], draw); clear(detail); return; }
     listBox.appendChild(table(["Severity", "Vulnerability", "Found by", "Stage", "Owner"], rows.map((f) => {
       const b = btn(f.title + " · View details →", "vx-btn vx-btn-quiet", () => pick(f, true));
+      b.dataset.record=f.id;
       if (f.id === S.finding) b.setAttribute("aria-current", "true");
       return [pill(f.severity), b, f.source_kind === "twin" ? `Twin · ${f.simulations.length} sim.` : f.case_id, badge(f.status), f.owner];
     })));
-    pick(rows.find((f) => f.id === S.finding) || rows[0], false);
+    const match=rows.find(f=>f.id===S.finding);
+    if(!match && S.finding && !drawn && S.extra.finding) {
+      clear(detail).append(el("p",null,"This vulnerability is unavailable in the selected view."),btn("Reset filters","vx-btn",()=>go({view:"findings"})));
+    }else pick(match||rows[0],false);
+    drawn=true;
   };
-  [search.input, sev.input, src.input, stage.input].forEach((n) => n.addEventListener("input", draw));
+  let drawn=false;
+  [search.input, sev.input, src.input, stage.input].forEach((n) => n.addEventListener("input", () => {delete S.extra.software; draw()}));
   draw();
   main.appendChild(disclosure(`Coverage gaps (${m.coverage_gaps.length}) · evidence missing, not confirmed vulnerabilities`, (d) => {
     d.appendChild(el("p", null, "The assessment needs more evidence for these controls. Missing evidence is neither proof of safety nor proof of an exploit."));

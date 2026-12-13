@@ -13,6 +13,8 @@ import * as architecture from "./baseline.js";
 import { dismissHelp } from "./product.js";
 import { PUBLIC, availableView, supportedRoute } from "./mode.js";
 import { DEFAULT as TWIN_DEFAULT } from "./twinstate.js";
+import {install} from "./desk.js";
+let syncMenu;
 const hooks = {
   go,
   openDive(id, ctx) {
@@ -32,6 +34,8 @@ function apply(st) {
   S.preview = null;
   S.view_data = null;
   S.filter = st.filter || "";
+  S.extra=st.extra||{};
+  S.finding=S.extra.finding||null;
   S.arch = st.arch || {};
   if (PUBLIC) st = { ...st, dive: null };
   if (S.view === "incident") {
@@ -89,10 +93,11 @@ async function route() {
   dismissHelp();
   screens.teardown();
   markNav();
+  syncMenu?.(S.view);
   const main = clear($("vx-main"));
   main.removeAttribute("aria-busy");
   document.body.dataset.view = S.view;
-  if (["landing","incidents","findings","response","work","manual","twins","replays","controls","custody","risk","cloud","compliance","withdrawals","crypto","assurance"].includes(S.view)) {
+  if (["landing","incidents","findings","response","work","manual","twins","replays","controls","engineering","operations","treasury","governance","complete","timing","board","lab","about","custody","risk","cloud","compliance","withdrawals","crypto","assurance"].includes(S.view)) {
     await operations.load(main);
   } else if (S.view === "architecture") {
     bump();
@@ -154,6 +159,7 @@ function setTheme(t) {
   $("vx-theme-btn").textContent = t === "dark" ? "Light theme" : "Dark theme";
 }
 async function boot() {
+  syncMenu=install(go,()=>S.workspace);
   $("vx-theme-btn").textContent = curTheme() === "dark" ? "Light theme" : "Dark theme";
   $("vx-theme-btn").addEventListener("click", () => setTheme(curTheme() === "dark" ? "light" : "dark"));
   if ($("vx-reset-btn")) $("vx-reset-btn").addEventListener("click", resetDemo);
@@ -185,7 +191,7 @@ async function boot() {
   }
   apply(readHash());
   writeHash();
-  window.addEventListener("hashchange", () => { apply(readHash()); writeHash(); route(); });
+  window.addEventListener("hashchange", () => { apply(readHash()); writeHash(); route(); window.scrollTo(0,0); });
   route();
 }
 boot();

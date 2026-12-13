@@ -15,14 +15,16 @@ let go = () => {};
 export function init(hooks) { go = hooks.go; }
 export const management = queues.management;
 export { STATUS } from "./ui.js";
+import {render as executive} from "./desk.js";
 const PAGES = {
+  ...Object.fromEntries(["landing","engineering","operations","treasury","governance","timing","board","lab","about"].map(view=>[view,(main,m)=>executive(main,m,go,view,S.filter)])),
   cloud: (main,m) => review.cloud(main,m,go,S.filter),
   compliance: (main,m) => review.compliance(main,m,go,S.filter),
   withdrawals: (main,m) => review.withdrawals(main,m,go,S.filter),
 
   custody: main => custody.custody(main,go,S.filter),
   risk: main => custody.risk(main,go,S.filter),
-  landing: (main, m) => dashboard.render(main, m, go, () => load(clear(main))),
+  complete: (main, m) => dashboard.render(main, m, go, () => load(clear(main))),
   incidents: (main, m) => queues.incidents(main, m, go),
   findings: (main, m) => queues.findings(main, m, go),
   response: (main, m) => queues.response(main, m, go),

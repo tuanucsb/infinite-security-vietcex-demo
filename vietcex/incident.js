@@ -1,3 +1,4 @@
+import {decision as explainDecision} from "./desk.js";
 import { S, bump, isCurrent, writeHash } from "./state.js";
 import { getCase, request } from "./api.js";
 import { el, svg, clear, btn, pct, fill, verdictClass, announce, errorBox, kindTag, nice } from "./util.js";
@@ -114,6 +115,7 @@ export function render(main) {
     if (S.step === step) return focusTarget(target);
     go({ view: "incident", incident: v.scenario_id, step, evidence: selected.evidenceIds, coa: S.coa, focus: target });
   };
+  if (work && S.step==="overview") bar.appendChild(explainDecision(work,assessment,proceed));
   if (work) bar.appendChild(caseHeader(v, work, copy));
   const meta = el("div", "vx-row vx-case-meta");
   meta.append(el("span", "vx-small", replay ? "Selected replay" : "Original assessment"), decision(selected),

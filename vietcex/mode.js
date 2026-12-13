@@ -1,5 +1,5 @@
 export const PUBLIC = typeof document !== "undefined" && !!document.documentElement && document.documentElement.dataset.vxMode === "public";
-const PREVIEW_VIEWS = new Set(["landing", "incidents", "incident", "findings", "response", "manual", "twins", "replays", "controls", "custody","risk","cloud","compliance","withdrawals","crypto", "assurance"]);
+const PREVIEW_VIEWS = new Set(["landing", "incidents", "incident", "findings", "response", "manual", "twins", "replays", "controls", "engineering","operations","treasury","governance","complete","timing","board","lab","about","custody","risk","cloud","compliance","withdrawals","crypto", "assurance"]);
 export const availableView = (view, isPublic = PUBLIC) => !isPublic || PREVIEW_VIEWS.has(view);
 export function supportedRoute(route, isPublic = PUBLIC) {
   return availableView(route.view || "landing", isPublic) ? route : { view: "manual", filter: "about" };
