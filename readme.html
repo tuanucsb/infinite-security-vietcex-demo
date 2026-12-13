@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Infinite Security</title>
+<style>
+@font-face{font-family:"Source Sans 3";src:url("source-sans-3-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url("bricolage-grotesque-latin-500-800.woff2") format("woff2");font-weight:500 800;font-display:swap}
+*{box-sizing:border-box}
+:root{--bg:#f6f7f9;--surface:#fff;--soft:#f0f2f6;--ink:#111827;--ink2:#374151;--muted:#4b5563;--line:#d9dfe7;--strong:#bfc8d6;--blue:#0051c3;--pale:#eff6ff;--primary:#0051c3;--warn:#92400e;--amber:#fffbeb;--red:#b91c1c;--rose:#fef2f2;--green:#047857;--mint:#ecfdf5}
+body:has(#theme:checked){--bg:#10151f;--surface:#192231;--soft:#253246;--ink:#f4f6fb;--ink2:#e3e9f2;--muted:#bcc8de;--line:#36445b;--strong:#647794;--blue:#96c2ff;--pale:#203753;--warn:#f7c782;--amber:#42331c;--red:#ffa9a9;--rose:#4b2834;--green:#72e2b5;--mint:#143b34;color-scheme:dark}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 "Source Sans 3","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0 0 8px}
+p{color:var(--ink2);overflow-wrap:anywhere}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em}
+h2{font-size:19px;line-height:1.3;letter-spacing:-.01em}
+h3{font-size:16px;line-height:1.3}
+a{color:var(--blue);font-weight:600;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,input:focus-visible+label,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.skip{position:absolute;left:12px;top:-80px;padding:10px;background:var(--surface);z-index:5}
+.skip:focus{top:8px}
+header,.tools,.brand,.line,.row,.kicker,.identity,.status,.number,.card-title,.action,.badge{display:flex;align-items:center}
+header,.tools,.line,.row{flex-wrap:wrap}
+header{min-height:63px;gap:18px;background:var(--surface);padding:10px 24px;border-bottom:1px solid var(--line)}
+.brand{gap:9px;text-decoration:none;color:var(--ink);font:800 18px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.logo{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;color:var(--surface);background:var(--ink);font-size:15px}
+.tenant{border-left:1px solid var(--line);padding-left:18px;font-weight:600}
+.tenant span,.fine,footer,.sub,.status{color:var(--muted)}
+.tools{margin-left:auto;gap:8px}
+.status{gap:6px;padding:4px 9px;font-size:12px;line-height:1.2;font-weight:700;background:var(--soft);border-radius:4px;color:var(--ink2)}
+.status:before{content:"";width:8px;height:8px;background:var(--warn);border-radius:2px}
+.shell{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:calc(100vh - 63px)}
+aside{background:var(--surface);border-right:1px solid var(--line);padding:22px 12px}
+.navwrap{position:sticky;top:12px;max-height:calc(100vh - 20px);overflow-y:auto}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{padding:9px 10px;border-radius:5px;color:var(--ink2);text-decoration:none;font:600 14px/1.5 "Source Sans 3",sans-serif}
+nav a:hover{background:var(--soft)}
+.navwrap small{display:block;padding:6px 10px;margin-bottom:8px}
+nav small{margin:22px 0 0!important}
+.identity{border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:grid;gap:3px;margin:32px 10px 0;padding-top:16px}
+.identity strong{color:var(--ink)}
+main{width:100%;max-width:1600px;margin:0 auto;padding:24px 28px;min-width:0}
+main:focus{outline:none}
+small,.mono,legend{color:var(--muted);font-size:11px;font-weight:600;line-height:1.4;letter-spacing:.06em;text-transform:uppercase}
+.kicker{color:var(--ink2);font-weight:700;letter-spacing:.07em}
+.heading{display:grid;gap:7px;padding-bottom:20px}
+.heading h1{margin-block:8px 3px}
+.line{justify-content:space-between;margin:4px 0 12px;gap:8px}
+.row{gap:8px;margin:8px 0}
+.action,label{display:inline-flex;align-items:center;padding:7px 11px;min-height:36px;font-size:13px;line-height:1.25;font-weight:600;color:var(--ink);border:1px solid var(--strong);border-radius:5px;cursor:pointer;text-decoration:none;background:var(--surface)}
+.action:hover,label:hover{border-color:var(--ink)}
+.primary,input[type=radio]:checked+label{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tools label{padding:5px 11px;font-size:13.5px;min-height:34px;margin:0}
+#theme:checked+label .dark,#theme:not(:checked)+label .light{display:none}
+.info{font-size:13px;text-decoration:underline dotted;text-underline-offset:5px;color:var(--ink2)}
+section,.panel,.metric,article{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:7px;min-width:0;margin-bottom:18px;scroll-margin-top:110px}
+.sub,.fine,footer{font-size:13px}
+.fine{margin-top:10px}
+.intro{max-width:110ch}
+.facts,.metrics,.pair,.trio,.flow,.phases{display:grid;gap:14px}
+.facts{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0 20px}
+.facts p{color:var(--ink);font-size:13px;margin:3px 0}
+.facts small{letter-spacing:.04em;display:block}
+.branches{margin:10px 0 12px;padding-left:19px;font-size:13px}
+.branches li{margin:2px 0}
+.branches a{display:inline-block;padding:7px 0;line-height:1.3}
+.metrics,.phases{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{display:flex;flex-direction:column;border-top:3px solid var(--strong);border-radius:10px;padding:18px 18px 16px;color:var(--ink);text-decoration:none;font-weight:400}
+.metric:nth-child(1),.metric:nth-child(3){border-top-color:var(--warn)}
+.metric:nth-child(2){border-top-color:var(--red)}
+.metric:hover{border-color:var(--blue)}
+.card-title{align-items:start;gap:9px;min-height:3.9em;font-weight:700;font-size:12px;line-height:1.35;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.card-title b{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;background:var(--ink);color:var(--bg)}
+.number{font:700 44px/1 "Bricolage Grotesque",sans-serif;gap:8px;margin:10px 0 12px;align-items:baseline;letter-spacing:-.02em}
+.number span{font:600 15px/1.3 "Source Sans 3",sans-serif;letter-spacing:0;color:var(--muted)}
+.stat{display:flex;gap:8px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.metric .sub{margin:10px 0 14px;flex:1}
+.metric strong{font-size:13px;color:var(--blue)}
+.pair,.trio{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+article{margin:0;background:var(--bg);padding:14px}
+article small{display:block;margin-bottom:7px}
+article p{font-size:14px}
+.queue a{display:grid;grid-template-columns:86px 1fr 160px 110px;align-items:center;border-top:1px solid var(--line);padding:11px 0;gap:10px;font-size:14px}
+.queue a span{color:var(--muted);font-weight:400}
+.queue .tag{justify-self:start}
+input{position:absolute;width:1px;height:1px;opacity:0}
+fieldset{border:0;margin:15px 0;padding:0;min-inline-size:0}
+legend{margin-bottom:7px}
+label{margin:0 4px 6px 0}
+.states>div{display:none}
+#original:checked~.states .original,#restored:checked~.states .restored,#corrected:checked~.states .corrected,#missing:checked~.states .missing,#timely:checked~.states .timely,#late:checked~.states .late{display:block}
+.tag,.letter{font-weight:650;font-size:13px;border-radius:4px;padding:4px 9px}
+.good{color:var(--green);background:var(--mint)}
+.review{color:var(--warn);background:var(--amber)}
+.stop{color:var(--red);background:var(--rose)}
+.request{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.request h3,.request p{margin:0}
+.letter{background:var(--soft);text-align:center}
+.note{margin-top:14px;padding:12px 14px;background:var(--pale);border-left:3px solid var(--blue)}
+details{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+summary{cursor:pointer;font-weight:650}
+summary::marker{color:var(--blue)}
+.mono{margin:0 10px 0 5px;white-space:nowrap}
+details p{margin:9px 0}
+.flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:15px 0}
+.step{border:1px solid var(--line);background:var(--pale);border-radius:6px;position:relative;display:flex;flex-direction:column}
+.step:not(:last-child):after{content:"→";position:absolute;right:-23px;top:22%;color:var(--blue);font-size:19px}
+.step>div{padding:11px 13px;flex:1}
+.step>div+div{background:var(--mint);border-radius:0 0 6px 6px}
+.step b{display:block;font-weight:600;overflow-wrap:anywhere}
+.step>div+div small{color:var(--green)}
+.track{height:12px;display:flex;border-radius:4px;overflow:hidden;margin:12px 0}
+.track span:nth-child(1){background:var(--green);width:40%}
+.track span:nth-child(2){background:var(--blue);width:30%}
+.track span:nth-child(3){background:var(--strong);width:30%}
+footer{padding:16px 0;border-top:1px solid var(--line)}
+.pages>section{display:none}
+.pages>section:target,.pages>section:has(:target){display:block}
+.pages:has(>section:target,>section :target) .home{display:none}
+body.about .about-link,body:not(.about):not(:has(.pages>section:target,.pages>section :target)) .home-link,
+body:has([id="page=incidents"]:target) nav a[href="#page=incidents"],
+body:has([id="page=findings"]:target) nav a[href="#page=findings"],
+body:has([id="page=twins"]:target) nav a[href="#page=twins"],
+body:has([id="page=controls"]:target) nav a[href="#page=controls"],
+body:has([id="page=crypto"]:target) nav a[href="#page=crypto"],
+body:has([id="page=assurance"]:target) nav a[href="#page=assurance"],
+body:has([id="page=response"]:target) nav a[href="#page=response"],
+body:has([id="page=manual"]:target) nav a[href="#page=manual"],
+body:has([id^="case-"]:target,#withdrawals:target) nav a[href="#page=incidents"]{background:var(--pale);color:var(--blue);border-left:3px solid var(--blue);padding-left:7px}
+.arch{max-width:1080px;margin:20px auto 8px;text-align:center}
+.nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.nodes div,.single{display:grid;place-content:center;position:relative;min-height:54px;padding:8px 10px;border-radius:6px;border:1px solid var(--strong);font-size:15px;font-weight:650;line-height:1.3;background:var(--bg)}
+.single{margin:0 auto;max-width:430px}
+.nodes small,.single small{display:block;margin-top:3px;font-weight:400;font-size:13px;text-transform:none;letter-spacing:0}
+.single.brain{background:var(--primary);color:white;border-color:var(--primary);font-size:19px}
+.single.brain small{color:white}
+.nodes.analysis{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;margin:auto}
+.nodes.analysis div,.single.risk{background:var(--pale);border-color:var(--blue)}
+.nodes.owners{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nodes.owners div{background:var(--mint);border-color:var(--green)}
+.join,.split,.arrow{height:30px;display:grid;place-items:center;color:var(--blue);font:600 21px/1 sans-serif}
+.nodes div:after,.analysis div:before,.owners div:before{content:"";position:absolute;width:1px;height:11px;background:var(--blue);left:50%}
+.nodes div:after{bottom:-11px}
+.analysis div:before,.owners div:before{top:-11px}
+.owners div:after{display:none}
+.nodes:after,.analysis:before,.owners:before{content:"";position:absolute;left:calc(12.5% - 4.5px);right:calc(12.5% - 4.5px);height:1px;background:var(--blue);bottom:-11px}
+.analysis:before,.owners:before{top:-11px}
+.analysis:before,.analysis:after{left:calc(25% - 3px);right:calc(25% - 3px)}
+.owners:after{display:none}
+.owners:before{left:calc(16.667% - 4px);right:calc(16.667% - 4px)}
+.join{padding-top:9px}.split{padding-bottom:9px}
+.arch .label{margin:0 0 9px;display:block}
+@media(max-width:1100px){.shell{grid-template-columns:168px minmax(0,1fr)}main{padding:20px}.tenant{font-size:13px}.metrics,.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.card-title{min-height:0}.queue a{grid-template-columns:85px 1fr 120px}.queue a span{display:none}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{padding:6px 14px;border-right:0;border-bottom:1px solid var(--line)}.navwrap{position:static;max-height:none;overflow:visible}.navwrap small,.identity{display:none}nav{flex-direction:row;flex-wrap:wrap}nav a{font-size:12px}main{padding:16px}header{gap:10px}}
+@media(max-width:700px){
+header{padding:12px 16px}.tenant{border:0;padding:0}.tools{margin-left:0}.status{font-size:11px}
+nav a{padding:7px 8px}h1{font-size:24px}
+section,.panel{padding:14px}section{scroll-margin-top:0}.facts,.pair,.flow,.trio,.metrics,.phases{grid-template-columns:1fr}
+.request{grid-template-columns:32px 1fr;gap:8px}.request .tag{grid-column:2;justify-self:start}
+.step{display:grid;grid-template-columns:1fr 1fr}.step>div+div{border-radius:0 6px 6px 0}
+.step:not(:last-child):after{content:"↓";right:50%;top:100%}.step>div{padding:10px}
+.queue a{grid-template-columns:1fr auto}.queue a b{grid-column:1/-1;grid-row:2}
+.nodes,.nodes.owners{grid-template-columns:1fr 1fr;gap:7px}.nodes.owners div:last-child{grid-column:1/-1}
+.nodes div:after,.nodes div:before,.nodes:before,.nodes:after{display:none}.join,.split{padding:0}
+.nodes div{font-size:14px;padding:8px}.arch small{font-size:12px}
+}
+@media(pointer:coarse){nav a,.action,label{min-height:44px}}
+
+</style>
+</head>
+<body class="about">
+<a class="skip" href="#overview">Skip to the main content</a>
+<header>
+<a class="brand" href="index.html"><span class="logo" aria-hidden="true">IS</span>Infinite Security</a>
+<span class="tenant">VietCEX <span>/ Security operations</span></span>
+<div class="tools"><span class="status">Reference exchange · synthetic data · read-only</span>
+<input type="checkbox" id="theme"><label for="theme"><span class="dark">Dark theme</span><span class="light">Light theme</span></label></div>
+</header>
+<div class="shell">
+<aside><div class="navwrap"><small>Workspace</small>
+<nav aria-label="Workspace pages">
+<a class="home-link" href="index.html#overview">CISO dashboard</a>
+<a href="index.html#page=incidents">Incidents</a>
+<a href="index.html#page=findings">Vulnerabilities</a>
+<a href="index.html#page=twins">Digital twin</a>
+<a href="index.html#page=controls">Controls</a>
+<a href="index.html#page=crypto">Post-quantum readiness</a>
+<a href="index.html#page=assurance">Assurance</a>
+<a href="index.html#page=response">Response center</a>
+<small>Reference</small>
+<a class="about-link" href="readme.html">About Infinite Security</a>
+<a href="index.html#page=manual">Product manual</a>
+</nav>
+<div class="identity"><strong>Viewing as the CISO</strong>Reference persona</div></div></aside>
+<main class="pages" id="overview" tabindex="-1">
+<div class="home"><div class="heading"><small class="kicker">Infinite Security · Readme</small>
+<h1>About Infinite Security</h1>
+<p class="intro">Which changes could put customer funds at risk? Infinite Security connects observations from an exchange’s existing tools with the systems that authorize, sign and settle payments. It shows the likely business impact, the evidence still missing and the decision the exchange needs to make.</p></div>
+<section>
+<h2>How the system fits together</h2>
+<p class="sub">Proposed architecture · Phase 4 uses the evidence gathered in the first three phases. The exchange keeps execution authority.</p>
+<div class="arch" role="group" aria-label="Evidence flows through the Security Brain to a recommendation and then to exchange-owned controls">
+<small class="label">Evidence from the exchange</small>
+<div class="nodes">
+<div>Security scanners<small>Findings and build reports</small></div>
+<div>Monitoring and SIEM<small>Service health and events</small></div>
+<div>Architecture<small>Components and dependencies</small></div>
+<div>Wallets and custody<small>Intent and signing evidence</small></div>
+</div>
+<div class="join" aria-hidden="true">↓</div>
+<div class="single brain">Infinite Security Brain<small>Connect observations to affected systems and funds</small></div>
+<div class="split" aria-hidden="true">↓</div>
+<div class="nodes analysis">
+<div>Digital Twin<small>Compare consequences of possible responses</small></div>
+<div>AI Immune System<small>Find similar incidents and prior reviews</small></div>
+</div>
+<div class="join" aria-hidden="true">↓</div>
+<div class="single risk">Financial risk assessment<small>Potential loss, service interruption and uncertainty</small></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="single">Recommendation and supporting evidence<small>Proceed, review, restrict or report insufficient evidence</small></div>
+<div class="split" aria-hidden="true">↓</div>
+<div class="nodes owners">
+<div>Exchange release controls<small>Release owner decides</small></div>
+<div>Exchange custody controls<small>Authorized signers decide</small></div>
+<div>CISO and operations dashboard<small>Review outcomes and exceptions</small></div>
+</div>
+</div>
+</section>
+<section><h2>Four phases of onboarding</h2>
+<div class="phases">
+<article><small>01 · Understand</small><h3>Map the exchange</h3><p>Identify services, owners and dependencies from customer request to settlement.</p></article>
+<article><small>02 · Observe</small><h3>Check current conditions</h3><p>Use existing monitoring and security events to identify degraded services or missing observations.</p></article>
+<article><small>03 · Evaluate</small><h3>Review the change</h3><p>Use minimized scan reports, release records and signing evidence. Keep source code and signing keys inside the exchange.</p></article>
+<article><small>04 · Decide</small><h3>Recommend a response</h3><p>Show the affected operation, its potential cost and the evidence behind the recommendation. The exchange applies its own policy.</p></article>
+</div></section>
+<section><h2>Example · A withdrawal destination changes</h2>
+<p>A payment request differs from the destination that the customer approved. The reviewer checks whether the change affects one request or the entire queue, then asks for independent evidence that any pause took effect in time.</p>
+<p>The dashboard lets you compare an ordinary request, a confirmed mismatch and a case with a missing observation. The examples are synthetic. They do not measure live prevention rates or establish a customer’s six-month loss probability.</p>
+<div class="row"><a class="action primary" href="index.html#withdrawals">Compare three withdrawals</a><a class="action" href="index.html#page=response">Check the timing</a><a class="action" href="index.html">Return to CISO dashboard</a></div></section>
+<section><h2>What the public preview includes</h2><p>Each example shows a fixed, recorded outcome or an illustrative dependency. No live exchange, repository, signing device or wallet connects to this page. An evaluation would test the recommendations against an exchange’s current process on matched cases.</p></section>
+</div>
+<footer>VietCEX reference exchange · All data is synthetic. The exchange retains release, signing and custody authority. &nbsp; <a href="index.html">CISO dashboard ↑</a></footer>
+</main></div>
+</body></html>
