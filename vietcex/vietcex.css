@@ -1019,3 +1019,5 @@ div.vx-metric { cursor: default; }
 .vx-review-chain strong{min-height:40px}
 .vx-review-chain strong+strong:before{content:"↓";right:auto;top:-20px;left:calc(50% - 12px)}
 }
+
+.vx-review-chain strong[data-state="unverified"]{border-style:dashed;background:transparent}

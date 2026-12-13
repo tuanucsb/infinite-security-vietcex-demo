@@ -2,7 +2,7 @@ import { el, btn, svg } from "./util.js";
 import { hint } from "./product.js";
 export const STATUS = {
   new: "New", investigating: "Investigating", awaiting_evidence: "Awaiting evidence",
-  response_planning: "Planning response", benign: "Closed · benign",
+  response_planning: "Planning response", benign: "Likely benign · review required",
   open: "Open", in_progress: "In progress", ready_for_validation: "Ready for validation",
 };
 export const OUTCOME = {

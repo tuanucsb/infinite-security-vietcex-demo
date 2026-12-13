@@ -43,7 +43,7 @@ export function release() {
 }
 export const OFF = {
   approvals: "Approvals are switched off in this public preview. In a pilot, each person the policy names signs with their own account; nobody can sign as someone else, and an approval alone changes nothing.",
-  declare: "Declaring an incident is switched off in this public preview, so no clock is running.",
+  declare: "This preview cannot declare an incident. Confirm any actual deadline independently.",
   manage: "Owners, statuses and notes are read-only in this public preview. In a pilot, the team's changes are saved with who made them.",
   recheck: "Re-checking the proofs needs the engine server, so it is switched off here. The receipt shown is the last recorded run.",
   rerun: "Re-running a simulation needs the engine server, so it is switched off here. The run digests shown were recorded when this environment was built.",

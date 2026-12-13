@@ -49,7 +49,7 @@ export function render(box, v, work, m, go, assessment, proceed) {
   stop.appendChild(lanes(work));
   if (work.clocks?.deadlines.length) {
     stop.appendChild(el("h3", "vx-h3", "Reporting references · Validate applicability with counsel"));
-    stop.appendChild(table(["Reference", "Scenario authority", "Trigger", "Due", "Owner"], work.clocks.deadlines.map((d) => [d.id, d.authority, "Requires local validation", "Unknown", d.owner])));
+    stop.appendChild(table(["Reference", "Scenario authority", "Trigger", "Due", "Proposed reviewer"], work.clocks.deadlines.map((d) => [d.id, d.authority, "Requires local validation", "Unknown", d.owner])));
     stop.appendChild(el("p", "vx-small vx-muted", "Original scenario only. Confirm the applicable event and timestamp independently of declaration."));
   }
   box.appendChild(stop);

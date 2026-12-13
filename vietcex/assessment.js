@@ -1,3 +1,4 @@
+import { openIssues } from "./interpretation.js";
 import { CHECK_COPY, pathLabel } from "./product.js";
 export function policySummary(counts) {
   const parts = [`${counts.ALERT || 0} alerts`, `${counts.UNCOVERED || 0} unknown`, `${counts.VERIFIED || 0} verified`];
@@ -11,9 +12,11 @@ export function selectedAssessment(view, savedCase, assessedAt) {
   if (savedCase && savedCase.id !== id) throw new Error("The saved record belongs to another incident.");
   const { path, policy } = view.verdicts;
   const counts = { ...policy.status_counts };
-  const { decision, words } = path;
+  const { decision } = path;
+  const issues = openIssues(view);
+  const words = decision === "SHIP" ? "The modeled path is incomplete. Review evidence and policy exceptions before closure." : path.words;
   const check = view.steps.ask.empty ? null : view.steps.ask.check;
-  const openPolicy = policy.not_verified.length > 0 || counts.VERIFIED !== policy.total ||
+  const openPolicy = issues.length > 0 || policy.not_verified.length > 0 || counts.VERIFIED !== policy.total ||
     Object.entries(counts).some(([key, value]) => key !== "VERIFIED" && value > 0);
   let next;
   if (decision === "RESTRICT") next = { step: "act", label: "Compare containment responses" };
@@ -51,7 +54,7 @@ export function selectedAssessment(view, savedCase, assessedAt) {
       },
     },
   };
-  return { version: 1, id, replay, selected, saved, policy: counts, next, gaps, work };
+  return { issues, version: 1, id, replay, selected, saved, policy: counts, next, gaps, work };
 }
 export function matchingPreview(view, preview, actionId) {
   const ids = (values) => JSON.stringify([...values].sort());

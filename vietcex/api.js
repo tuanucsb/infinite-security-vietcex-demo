@@ -1,3 +1,4 @@
+import { displayCopy } from "./interpretation.js";
 import { PUBLIC, staticKey, refuseWrite, snapshotIndex, pageUrl } from "./mode.js";
 const TIMEOUT_MS = 10000;
 const CACHE_MAX = 64;
@@ -45,7 +46,7 @@ async function send(url, path, opts) {
       e.route = path;
       throw e;
     }
-    return j;
+    return PUBLIC && /^\/api\/vietcex\/(workspace|cases\/)/.test(path) ? displayCopy(j) : j;
   } catch (e) {
     if (e && e.name === "AbortError") {
       const superseded = !!(signal && signal.aborted);

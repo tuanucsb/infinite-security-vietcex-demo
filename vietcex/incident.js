@@ -120,6 +120,7 @@ export function render(main) {
     el("span", "vx-small", `Standing policies · ${policySummary(assessment.policy)}`),
     hint("Standing policies", `${v.verdicts.policy.words}. ${v.verdicts.policy.scope}`));
   bar.appendChild(meta);
+  for (const issue of assessment.issues) bar.appendChild(el("p","vx-review-advice", issue));
   const notice = assessment.next.step === "policy" ? "Policy review required. No clearance issued."
     : assessment.next.step === "act" ? "Review containment options. No action has been executed."
     : assessment.next.step === "ask" ? "Evidence incomplete. Request independent confirmation."
@@ -200,7 +201,7 @@ function caseHeader(v, work, copy) {
   fact(facts, "Scenario start", work.clocks.scenario_start || "Not recorded");
   const dues = work.clocks.deadlines.filter((d) => d.due_at).sort((a, b) => a.due_at.localeCompare(b.due_at));
   const dueCell = el("span");
-  if (work.benign) dueCell.textContent = "No clock: closed as benign";
+  if (work.benign) dueCell.textContent = "Benign interpretation pending independent review";
   else if (dues.length) dueCell.textContent = `${dues[0].due_words} · ${dues[0].authority} · owner ${dues[0].owner} · ${work.clocks.elapsed_words}`;
   else {
     dueCell.append(`${work.clocks.deadlines.length ? "Reporting trigger and due time unconfirmed. Refer to compliance" : "No deadline configured for this scenario"}. `);
@@ -317,11 +318,11 @@ function drawWeigh(box, v, assessment, proceed) {
   const p = v.verdicts.path;
   const head = el("div", "vx-decision");
   head.appendChild(decision(p));
-  head.appendChild(el("span", "vx-decision-words", p.words));
+  head.appendChild(el("span", "vx-decision-words", assessment.selected.words));
   box.appendChild(head);
   const plain = {
     HOLD: "A route may still reach a critical asset, but the evidence is incomplete. Check the missing records before clearing the alert. This finding does not establish that money or data was lost.",
-    SHIP: "The current evidence leaves no proven or open possible route to a protected asset for this alert. That does not certify the whole exchange as safe; review standing policies separately.",
+    SHIP: "The graph has no complete route in this replay. Separate evidence and policy exceptions remain subject to review.",
     RESTRICT: "The engine reports a proven route to a protected asset. Review the proposed containment actions and their business impact. A proven route does not by itself establish the amount of any loss.",
   };
   box.appendChild(el("p", "vx-explanation", plain[p.decision] || p.words));
@@ -347,6 +348,7 @@ function drawWeigh(box, v, assessment, proceed) {
   if (next.step === "scope") box.appendChild(scope);
   const pol = el("div", "vx-policy");
   pol.id = "vx-policy";
+  for (const issue of assessment.issues) pol.appendChild(el("p","vx-review-advice", issue));
   pol.appendChild(el("strong", null, policySummary(assessment.policy)));
   pol.appendChild(el("h3", "vx-h3", "Standing policies · a separate check"));
   pol.appendChild(el("div", null, `${w.policy.decision || "not reported"}: ${w.policy.words}.`));

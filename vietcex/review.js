@@ -1,3 +1,4 @@
+import { extraChecks } from "./interpretation.js";
 import { el, btn, pageHead } from "./util.js";
 import { panel, table } from "./ui.js";
 import { disclosure } from "./product.js";
@@ -40,7 +41,8 @@ const paths = [
    "Compare approved intent, independent signer observations and final settlement. Validate the exchange’s actual RigSec integration separately.",
    "Treasury quorum|Intent comparison|Settlement check","$4.2M instruction disputed. Payment is unconfirmed."],
 ];
-const owners = ["Platform engineering","Data protection","Custody operations","Fraud operations","Identity security","SOC operations","Market surveillance","Cloud operations","Finance operations","AI operations","Identity security","Network security","Mobile security","SOC operations"];
+const suggested = c => c.specialist || "Not suggested";
+const UNMAPPED = "No internal control is mapped to an open finding here. Verify coverage separately.";
 const grid = (headers, rows) => table(headers, rows, {mobileLabels:true});
 const link = (label, view, filter, go) => btn(label, "vx-btn", () => go({view,filter}));
 const open = (id,go) => btn("Open " + id + " →", "vx-btn vx-btn-primary", () => go({view:"incident",incident:id,step:"overview",evidence:[],coa:null}));
@@ -55,27 +57,41 @@ function picker(items, selected, view, go) {
 }
 const number = c => c.id.slice(-2);
 const pathFor = c => paths.find(p=>p[0]===number(c));
-const sensorRows = c => c.coverage.sensors.map(s=>[s.label, s.words, s.blind ? "Request independent evidence" : "Check scope and timestamp"]);
+// F-07: accept "08" or "SOC-VN-08"; anything else is unknown, never a silent default.
+const resolveCase = (m, filter) => !filter ? m.cases.find(c=>number(c)==="02") : m.cases.find(c=>number(c)===filter || c.id===filter);
+const sensorRows = c => c.coverage.sensors.map(s=>[s.label, s.words, "Arrival time unknown", s.blind ? "Request independent evidence" : "Check scope and timestamp"]);
 const scope = "Original synthetic assessment · No live connections or execution authority";
-function chain(steps) {
+const uncertain = {"02":[3],"04":[1,3],"12":[3],"05":[2],"08":[3],"01":[0,3],"03":[2,3]};
+function chain(steps, gaps) {
   const line = el("div","vx-review-chain");
-  for (const word of steps.split("|")) line.appendChild(el("strong",null,word));
+  steps.split("|").forEach((word,i)=>{
+    const state = gaps?.includes(i) ? "unverified" : "observed";
+    const entry = el("strong",null,gaps ? word+" · "+state : word);
+    if (gaps) entry.dataset.state=state;
+    line.appendChild(entry);
+  });
   return line;
 }
 
 export function cloud(main,m,go,filter) {
-  const [key,label,team,steps,question,limit,proof,guards,impact] = paths.find(p=>p[0]===filter) || paths[0];
+  const route=filter ? paths.find(p=>p[0]===filter || "SOC-VN-"+p[0]===filter) : paths[0];
+  if (!route) {
+    main.append(pageHead("VietCEX · Architecture","Cloud and network",scope),picker(paths,"","cloud",go),
+      panel("No reference route for this incident","Choose a route above to continue."));
+    return;
+  }
+  const [key,label,,steps,question,limit,proof,guards,impact] = route;
   const c = m.cases.find(c=>number(c)===key);
   main.append(pageHead("VietCEX · Architecture","Cloud and network",scope),picker(paths,key,"cloud",go));
-  const box = panel(label + " · " + question,"Reference route · Connections describe the scope of review. The last step may be unverified.");
-  box.append(chain(steps),el("p",null,limit),el("h3","vx-h3","Layers of defense"),chain(guards),
-    el("p",null,impact),el("p","vx-small","Suggested owner · "+team+" · "+proof));
+  const box = panel(label + " · " + question,"Reference route · Observed steps have a scenario record. Unverified steps need additional evidence.");
+  box.append(chain(steps,uncertain[key]),el("p",null,limit),el("h3","vx-h3","Layers of defense"),chain(guards),
+    el("p",null,impact),el("p","vx-small","Suggested owner · "+suggested(c)+" · "+proof));
   const bar = el("div","vx-row");
   bar.append(open(c.id,go),link("Review compliance","compliance",key,go));
   box.appendChild(bar);
   const sensors = c.coverage.sensors;
-  const health = panel("Integration health",sensors.filter(s=>s.blind).length+" of "+sensors.length+" sources have evidence gaps in this case. Reporting alone does not prove the control worked.");
-  health.append(grid(["Expected input","Case coverage","Review"],sensorRows(c)),
+  const health = panel("Integration health",sensors.filter(s=>s.blind).length+" of "+sensors.length+" monitored sources have evidence gaps. The coverage list may omit alert sources. Reporting alone does not prove the control worked.");
+  health.append(grid(["Expected input","Case coverage","Availability","Review"],sensorRows(c)),
     el("p","vx-small vx-muted","Live delivery latency, last successful export and account coverage are unverified. Silent means no signal was reported."));
   main.append(box,health);
   const design = panel("Deployment checklist","Proposed read-only inputs from the exchange or its existing monitoring platform. Confirm scope, timestamps, retention and delivery gaps per account and region.");
@@ -94,14 +110,19 @@ export function cloud(main,m,go,filter) {
 export function packet(c, assessedAt) {
   const p = pathFor(c);
   const gaps=c.coverage.sensors.filter(s=>s.blind);
+  const controls=c.policy.not_verified.map(r=>({id:r.policy_id,status:r.status}));
+  const extra=extraChecks[c.id];
+  if (extra) controls.push({...extra});
   return {
+    schema:"vietcex.review/2",
     scope:"Synthetic VietCEX · original assessment only",caseId:c.id,assessedAt,
-    objective:p?.[4] || c.title, suggestedOwner:owners[Number(number(c))-1], assignedOwner:c.owner,
-    reviewer:"Exchange compliance lead", status:"Review required",
-    controls:c.policy.not_verified.map(r=>({id:r.policy_id,status:r.status})),
+    originalDigest:c.analysis_digest || null,
+    objective:p?.[4] || c.title, suggestedOwner:suggested(c), assignedOwner:c.owner,
+    reviewer:null, proposedReviewer:"Exchange compliance lead", status:"Review required",
+    controls, controlMapping:extra ? "Scenario exception outside the mapped controls" : controls.length ? "Unresolved policy checks listed" : UNMAPPED,
     evidence:c.coverage.sensors.map(s=>({id:s.sensor_id,state:s.status})),
     gaps:gaps.map(s=>s.sensor_id),verification:p?.[6] || c.restore,
-    clocks:c.clocks.deadlines.map(d=>({reference:d.id,owner:d.owner,trigger:"Validate with counsel",due:null})),
+    clocks:c.clocks.deadlines.map(d=>({reference:d.id,proposedReviewer:d.owner,trigger:"Validate with counsel",due:null})),
     exception:"No approval evidenced", notification:"No filing evidenced", closure:"Independent retest required"
   };
 }
@@ -113,9 +134,15 @@ function exportReview(report) {
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 export function compliance(main,m,go,filter) {
-  const c = m.cases.find(c=>number(c)===filter) || m.cases.find(c=>number(c)==="02");
-  const key=number(c), report=packet(c,m.assessed_at), path=pathFor(c);
+  const c = resolveCase(m, filter);
   main.append(pageHead("VietCEX · Governance","Compliance review","Illustrative internal controls · Original synthetic records · No legal determination or filing"));
+  if (!c) {
+    const none=panel("Incident not found","No original assessment matches “"+filter+"”. Nothing is shown or exported.");
+    none.appendChild(link("Choose an incident","compliance","02",go));
+    main.appendChild(none);
+    return;
+  }
+  const key=number(c), report=packet(c,m.assessed_at), path=pathFor(c);
   const pick=el("select","vx-select vx-review-select");
   pick.setAttribute("aria-label","Incident for compliance review");
   for (const row of m.cases) {
@@ -131,16 +158,18 @@ export function compliance(main,m,go,filter) {
   bar.appendChild(btn("Export review JSON","vx-btn",()=>exportReview(report)));
   box.append(bar,el("p","vx-small vx-muted","The export contains synthetic references and open review items. It excludes raw events, customer data and selected replay answers."));
   main.appendChild(box);
-  const review=panel("Control evidence",report.controls.length+" unresolved policy checks · "+report.gaps.length+" source gaps. A gap can overlap a policy check.");
+  const review=panel("Control evidence",report.controls.length+" unresolved check"+(report.controls.length===1?"":"s")+" · "+report.gaps.length+" source gap"+(report.gaps.length===1?"":"s")+". A gap can overlap a policy check.");
+  if(extraChecks[c.id]) review.appendChild(el("p",null,"No internal control is mapped to this specific exception. It remains open for independent review."));
   if(report.controls.length) review.appendChild(grid(["Check","Status","Next review"],report.controls.map(r=>{
     const match=m.findings.find(f=>f.id===c.id+":"+r.id);
-    return [match ? r.id + " · " + match.title : r.id,r.status,match?.verification || "Obtain current evidence and repeat the control review."];
+    return [match ? r.id + " · " + match.title : r.title ? r.id+" · "+r.title : r.id,r.status,r.verification || match?.verification || "Obtain current evidence and repeat the control review."];
   })));
-  review.append(el("h3","vx-h3","Source coverage"),grid(["Evidence","Status","Action"],sensorRows(c)));
+  else review.appendChild(el("p",null,UNMAPPED));
+  review.append(el("h3","vx-h3","Source coverage"),grid(["Evidence","Status","Availability","Action"],sensorRows(c)));
   main.appendChild(review);
   const steps=panel("Escalation and closure","Scenario references require local validation. The exchange decides applicability, recipients, timing and any filing.");
   steps.appendChild(chain("Assess scope|Validate trigger|Review exception|Retest and sign off"));
-  if(report.clocks.length) steps.appendChild(grid(["Reference","Proposed reviewer","Reporting clock"],report.clocks.map(r=>[r.reference,r.owner,"Unconfirmed · No due time calculated"])));
+  if(report.clocks.length) steps.appendChild(grid(["Reference","Proposed reviewer","Reporting clock"],report.clocks.map(r=>[r.reference,r.proposedReviewer,"Unconfirmed · No due time calculated"])));
   else steps.appendChild(el("p",null,"No scenario clock configured. Review applicability separately."));
   steps.append(el("p",null,"Record awareness, confirmation, declaration and notification separately. Escalate an uncertain deadline to legal immediately."),
     el("p",null,"Any exception needs a named approver, reason, compensating control and expiry. No approved exception is evidenced here."),
@@ -151,10 +180,10 @@ export function compliance(main,m,go,filter) {
 
 export function reviewLinks(c,go) {
   const row=el("div","vx-row");
-  if(c.owner==="Unassigned") row.appendChild(el("strong","vx-small","Suggested team · "+owners[Number(number(c))-1]));
+  if(c.owner==="Unassigned") row.appendChild(el("strong","vx-small","Suggested team · "+suggested(c)));
   if(pathFor(c)) row.appendChild(link("Cloud and network","cloud",number(c),go));
   row.appendChild(link("Compliance review","compliance",number(c),go));
-  if(["01","03","09"].includes(number(c))) row.appendChild(link("Withdrawal replay","withdrawals","",go));
+  if(["01","03","09"].includes(number(c))) row.appendChild(link("Withdrawal replay","withdrawals",c.id+":timely",go));
   return row;
 }
 
@@ -170,12 +199,16 @@ export function reserve(available,queued,pending,received) {
   return Math.max(0,queued-available-(received ? pending : 0));
 }
 export function withdrawals(main,m,go,filter) {
-  const [id,label,when,ack]=runs.find(r=>r[0]===filter)||runs[0];
+  const [context,choice]=(filter || "").includes(":") ? filter.split(":") : ["",filter];
+  const source=m.cases.find(c=>c.id===context);
+  const [id,label,when,ack]=runs.find(r=>r[0]===choice)||runs[0];
+  const options=source ? runs.map(([k,text])=>[context+":"+k,text]) : runs;
   const margin=timing(when,150,1);
   const result = id==="held" ? "Existing hold · No additional credit" : margin===null ? "Unknown · Verification missing" :
     margin>0 ? "Verified in time · "+margin+" ms remaining" : "Late · "+Math.abs(margin)+" ms past cutoff";
   main.append(pageHead("VietCEX · Operations","Withdrawal replay","Synthetic XLM lab · Separate from the 14 queued withdrawals. No production signing or custody connection."),
-    picker(runs,id,"withdrawals",go));
+    picker(options,source ? context+":"+id : id,"withdrawals",go));
+  if(source) main.append(el("p","vx-small","Opened from "+source.id+" · "+source.title+". Timing is a separate lab exercise."),open(source.id,go));
   const card=panel(result,when===null?"Illustrative branch · No measured timing":"Recorded simulation · One host · Model disconnected · Human approval and custody network delays excluded");
   card.append(chain("Request|Recommendation|Independent observation|Reversible cutoff"),
     grid(["Timing","Selected example"],[

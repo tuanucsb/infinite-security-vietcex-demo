@@ -16,7 +16,7 @@ export const CASE_COPY = {
   "SOC-VN-14": { title: "Forged telemetry meant to close a case", summary: "A retired collector's key is used to send events saying a suspicious support session ended normally, and to propose a memory entry that would ignore the pattern in future.", impact: "If the case closed on forged events, the incident behind it would run unseen. Recompute the case before and after the late events." },
 };
 export const copyForCase = (v) => CASE_COPY[v.scenario_id] || { title: nice(v.scenario?.title || v.title), summary: v.scenario?.subtitle || "Inspect the evidence supporting this incident.", impact: "Review the affected assets and unresolved evidence before choosing a response." };
-export const pathLabel = (d) => ({ HOLD: "Needs more evidence", RESTRICT: "Containment required", SHIP: "No open attack path found" }[d] || "Assessment unavailable");
+export const pathLabel = (d) => ({ HOLD: "Needs more evidence", RESTRICT: "Containment required", SHIP: "Path not established · review required" }[d] || "Assessment unavailable");
 export const CHECK_COPY = {
   "chk.vn01.w1_tap_status": "Check whether the wallet is blocking or allowing the 14 queued withdrawals",
   "chk.vn01.cyberark_p06": "Check who independently approved the temporary administrator access",
@@ -46,7 +46,7 @@ export const ACTION_COPY = {
   "act.vn06.overreact_halt_ceremony_and_wdr": "Stop the scheduled ceremony and withdrawals",
 };
 export function decision(path) {
-  const s = el("span", `vx-verdict ${verdictClass(path.decision)}`, pathLabel(path.decision));
+  const s = el("span", `vx-verdict ${verdictClass(path.decision==="SHIP" ? "HOLD" : path.decision)}`, pathLabel(path.decision));
   s.title = `${path.decision} · ${path.words || ""}`;
   return s;
 }
