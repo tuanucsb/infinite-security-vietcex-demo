@@ -40,7 +40,7 @@ export const routes=[
    stop:"Revalidate the session and beneficiary at payout. Request step-up review for mismatches only."},
   {side:"cold",name:"Treasury instruction",breach:.02,loss:.15,share:.08,control:"Require an independent transaction preview",
    case:"03",failure:"A cold refill differs from the approved treasury instruction and the discrepancy survives signing review.",
-   steps:[["Treasury","Instruction changed","Approved batch + registry"],["Offline review","Difference missed","Independent decoded preview"],["RigSec / HSM","Disputed transfer signed","Quorum record + settlement"]],
+   steps:[["Treasury","Instruction changed","Approved batch + registry"],["Offline review","Difference missed","Independent decoded preview"],["Custody provider / HSM","Disputed transfer signed","Quorum record + settlement"]],
    stop:"Require a second reviewer to match the final decoded batch to the approved instruction before the ceremony."},
   {side:"cold",name:"Recovery authority",breach:.01,loss:.10,share:.20,control:"Separate recovery authority from signing",
    case:"05",failure:"A recovery change leaves the wrong people authorized and an unauthorized transfer settles.",
@@ -230,7 +230,7 @@ function detail(main,a,go){
     const card=panel(sideName(side)+" wallet · "+cash(a[side]),pct(sum(paths,p=>p.probability))+
       " loss chance · "+cash(a[side+"Risk"])+" expected loss");
     card.dataset.wallet=side;
-    card.append(note(side==="hot"?"Owner · Wallet operations. Check before the online signer commits.":"Owner · Treasury. RigSec and HSM evidence requires independent verification."));
+    card.append(note(side==="hot"?"Owner · Wallet operations. Check before the online signer commits.":"Owner · Treasury. Custody provider and HSM evidence requires independent verification."));
     for(const r of paths){
       const block=el("article","cr-route");
       block.append(h3(r.name),el("p",null,r.failure),

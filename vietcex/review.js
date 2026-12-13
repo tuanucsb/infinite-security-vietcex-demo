@@ -39,7 +39,7 @@ const paths = [
   ["03","Cold custody","Custody operations","Treasury intent|Signing ceremony|Local check|Custody provider",
    "Can the provider independently corroborate the requested transaction?",
    "The local model refused the changed example. Provider records and independent transaction verification are unavailable.",
-   "Compare approved intent, independent signer observations and final settlement. Validate the exchange’s actual RigSec integration separately.",
+   "Compare approved intent, independent signer observations and final settlement. Validate the exchange’s actual custody provider integration separately.",
    "Treasury quorum|Intent comparison|Settlement check","$4.2M instruction disputed. Payment is unconfirmed."],
 ];
 const suggested = c => c.specialist || "Not suggested";
@@ -240,7 +240,7 @@ export function withdrawals(main,m,go,filter) {
   }
   update("pending");
   treasury.append(summary,confirm,reverse,btn("Reset reserve","vx-btn",()=>update("pending")),link("Explore XLM custody","custody","XLM",go),
-    el("p","vx-small","Cold custody still requires independent evidence of the instruction, approvals and settlement. RigSec verification is pending."),
+    el("p","vx-small","Cold custody still requires independent evidence of the instruction, approvals and settlement. Custody provider verification is pending."),
     open("SOC-VN-03",go));
   main.appendChild(treasury);
   const pilot=panel("Four-week evaluation","Proposed acceptance criteria · No exchange pilot results yet");
