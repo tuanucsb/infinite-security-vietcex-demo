@@ -1,3 +1,4 @@
+import { sources, performance as recoveryPanel, historyPanel } from "./custody.js";
 import { extraChecks } from "./interpretation.js";
 import { el, btn, pageHead } from "./util.js";
 import { panel, table } from "./ui.js";
@@ -93,7 +94,7 @@ export function cloud(main,m,go,filter) {
   const health = panel("Integration health",sensors.filter(s=>s.blind).length+" of "+sensors.length+" monitored sources have evidence gaps. The coverage list may omit alert sources. Reporting alone does not prove the control worked.");
   health.append(grid(["Expected input","Case coverage","Availability","Review"],sensorRows(c)),
     el("p","vx-small vx-muted","Live delivery latency, last successful export and account coverage are unverified. Silent means no signal was reported."));
-  main.append(box,health);
+  main.append(box,sources(key),health);
   const design = panel("Deployment checklist","Proposed read-only inputs from the exchange or its existing monitoring platform. Confirm scope, timestamps, retention and delivery gaps per account and region.");
   design.appendChild(grid(["Boundary","Evidence to request","Question"],[
     ["Cloudflare ingress","HTTP and firewall events, account audit history, gateway request IDs","Did the same request reach the origin, and what changed at the edge?"],
@@ -135,7 +136,7 @@ function exportReview(report) {
 }
 export function compliance(main,m,go,filter) {
   const c = resolveCase(m, filter);
-  main.append(pageHead("VietCEX · Governance","Compliance review","Illustrative internal controls · Original synthetic records · No legal determination or filing"));
+  main.append(pageHead("VietCEX · Governance","Compliance review","Internal controls · Original synthetic records · No legal determination or filing"));
   if (!c) {
     const none=panel("Incident not found","No original assessment matches “"+filter+"”. Nothing is shown or exported.");
     none.appendChild(link("Choose an incident","compliance","02",go));
@@ -176,6 +177,8 @@ export function compliance(main,m,go,filter) {
     el("h3","vx-h3","Evidence required to close"),el("p",null,report.verification),
     el("p","vx-small vx-muted","Preserve the original assessment, retest and independent sign-off. Reopen for new contradictory evidence or an expired exception."));
   main.appendChild(steps);
+  if (key==="01") main.appendChild(historyPanel());
+  else main.appendChild(link("View exception and retest walkthrough","compliance","01",go));
 }
 
 export function reviewLinks(c,go) {
@@ -184,6 +187,7 @@ export function reviewLinks(c,go) {
   if(pathFor(c)) row.appendChild(link("Cloud and network","cloud",number(c),go));
   row.appendChild(link("Compliance review","compliance",number(c),go));
   if(["01","03","09"].includes(number(c))) row.appendChild(link("Withdrawal replay","withdrawals",c.id+":timely",go));
+  row.appendChild(link("Wallet risk","custody","",go));
   return row;
 }
 
@@ -209,7 +213,7 @@ export function withdrawals(main,m,go,filter) {
   main.append(pageHead("VietCEX · Operations","Withdrawal replay","Synthetic XLM lab · Separate from the 14 queued withdrawals. No production signing or custody connection."),
     picker(options,source ? context+":"+id : id,"withdrawals",go));
   if(source) main.append(el("p","vx-small","Opened from "+source.id+" · "+source.title+". Timing is a separate lab exercise."),open(source.id,go));
-  const card=panel(result,when===null?"Illustrative branch · No measured timing":"Recorded simulation · One host · Model disconnected · Human approval and custody network delays excluded");
+  const card=panel(result,when===null?"No measured timing":"Recorded simulation · One host · Model disconnected · Human approval and custody network delays excluded");
   card.append(chain("Request|Recommendation|Independent observation|Reversible cutoff"),
     grid(["Timing","Selected example"],[
       ["Recommendation",ack===null?"Unavailable":ack.toFixed(3)+" ms"],
@@ -217,18 +221,25 @@ export function withdrawals(main,m,go,filter) {
       ["Effective cutoff","149 ms · Assumed 150 ms less 1 ms clock uncertainty"]
     ]),el("p","vx-small","A late observation earns no on-time credit. The exchange must establish its own cutoff and verify what actually happened."));
   main.appendChild(card);
-  const compare=panel("Which customers would wait?","The first two examples share a recorded pair in the timed runs. The missing-evidence example is illustrative. Customer-wide rates are unknown.");
+  const compare=panel("Which customers would wait?","The first two examples share a recorded pair in the timed runs. The missing-evidence example has no timed run. Customer-wide rates are unknown.");
   compare.append(grid(["Request","Existing workflow","With the advisory","Verified effect"],[
     ["Destination changed",id==="held"?"Already held":"Baseline unavailable",id==="held"?"Avoid duplicate review":"Recommend review of this request",result],
-    ["Ordinary peer","Normal checks","No extra review",when===null?"Illustration only":"Unaffected in this run"],
+    ["Ordinary peer","Normal checks","No extra review",when===null?"Timing unknown":"Unaffected in this run"],
     ["Missing evidence","Policy applies","Ask for independent evidence","Unverified"]
   ]),el("p",null,"Measure incremental holds per 10,000 eligible withdrawals, delay, support contacts and recovery time against the same baseline."));
-  main.appendChild(compare);
+  main.append(compare,recoveryPanel());
   const treasury=panel("Treasury and service continuity","Separate synthetic reserve exercise · 60 units queued, 40 available above reserve, 15 pending.");
   const summary=el("p");summary.setAttribute("aria-live","polite");
-  const update=received=>{summary.textContent=(received?"Receipt confirmed":"Transfer pending")+" · "+reserve(40,60,15,received)+" units short. Count the refill only once.";};
-  update(false);
-  treasury.append(summary,btn("Confirm simulated receipt","vx-btn",()=>update(true)),btn("Reset reserve","vx-btn",()=>update(false)),
+  const confirm=btn("Confirm simulated receipt","vx-btn",()=>update("confirmed"));
+  const reverse=btn("Reverse simulated refill","vx-btn",()=>update("reopened"));
+  function update(stage){
+    confirm.disabled=stage!=="pending";
+    reverse.disabled=stage!=="confirmed";
+    const label={pending:"Transfer pending",confirmed:"Receipt confirmed",reopened:"Reopened after reversal"}[stage];
+    summary.textContent=label+" · "+reserve(40,60,15,stage==="confirmed")+" units short. Count the refill only once.";
+  }
+  update("pending");
+  treasury.append(summary,confirm,reverse,btn("Reset reserve","vx-btn",()=>update("pending")),link("Explore XLM custody","custody","XLM",go),
     el("p","vx-small","Cold custody still requires independent evidence of the instruction, approvals and settlement. RigSec verification is pending."),
     open("SOC-VN-03",go));
   main.appendChild(treasury);

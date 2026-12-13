@@ -1,3 +1,4 @@
+import { executive } from "./custody.js";
 import { S } from "./state.js";
 import { el, btn, pageHead } from "./util.js";
 import { hint, fact } from "./product.js";
@@ -206,6 +207,7 @@ export function render(main, m, go, reload) {
   }
   bar.append(when, tools);
   main.appendChild(bar);
+  if (PUBLIC) main.appendChild(executive(go));
   if (!PUBLIC) main.appendChild(cisoChat({ dashboard: true }));
   if (PUBLIC) main.appendChild(startHere(m, go, openCase));
   main.appendChild(headline(m, go, openCase));

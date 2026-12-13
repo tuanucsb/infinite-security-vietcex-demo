@@ -92,7 +92,7 @@ async function route() {
   const main = clear($("vx-main"));
   main.removeAttribute("aria-busy");
   document.body.dataset.view = S.view;
-  if (["landing","incidents","findings","response","work","manual","twins","replays","controls","cloud","compliance","withdrawals","crypto","assurance"].includes(S.view)) {
+  if (["landing","incidents","findings","response","work","manual","twins","replays","controls","custody","risk","cloud","compliance","withdrawals","crypto","assurance"].includes(S.view)) {
     await operations.load(main);
   } else if (S.view === "architecture") {
     bump();

@@ -1,3 +1,4 @@
+import * as custody from "./custody.js";
 import * as review from "./review.js";
 import { S, bump, isCurrent, writeHash } from "./state.js";
 import { request } from "./api.js";
@@ -19,6 +20,8 @@ const PAGES = {
   compliance: (main,m) => review.compliance(main,m,go,S.filter),
   withdrawals: (main,m) => review.withdrawals(main,m,go,S.filter),
 
+  custody: main => custody.custody(main,go,S.filter),
+  risk: main => custody.risk(main,go,S.filter),
   landing: (main, m) => dashboard.render(main, m, go, () => load(clear(main))),
   incidents: (main, m) => queues.incidents(main, m, go),
   findings: (main, m) => queues.findings(main, m, go),

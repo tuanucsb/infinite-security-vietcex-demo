@@ -52,7 +52,7 @@ export function readHash() {
     return { view: "architecture", filter: p.get("filter") || "", hack: null, arch };
   }
   if (p.get("page") === "controls" && p.get("filter") === "crypto") return { view: "crypto", filter: "inventory" };
-  if (["incidents","findings","response","work","manual","controls","cloud","compliance","withdrawals","crypto","assurance"].includes(p.get("page"))) return { view:p.get("page"), filter:p.get("filter")||"", hack:p.get("case")||null };
+  if (["incidents","findings","response","work","manual","controls","custody","risk","cloud","compliance","withdrawals","crypto","assurance"].includes(p.get("page"))) return { view:p.get("page"), filter:p.get("filter")||"", hack:p.get("case")||null };
   if (p.has("incident") && !p.has("screens")) {
     const step = p.get("step");
     return {
@@ -79,7 +79,7 @@ export function hashFor(st) {
     twinParams({ ...TWIN_DEFAULT, ...(st.twin || {}), selected: (st.twin && st.twin.selected) || st.hack || null }).forEach(([k, v]) => p.set(k, v));
     return `#${p}`;
   }
-  if (["incidents","findings","response","work","manual","controls","cloud","compliance","withdrawals","crypto","assurance","architecture"].includes(st.view)) {
+  if (["incidents","findings","response","work","manual","controls","custody","risk","cloud","compliance","withdrawals","crypto","assurance","architecture"].includes(st.view)) {
     const p = new URLSearchParams({page:st.view});
     if (st.filter) p.set("filter",st.filter);
     if (st.view === "architecture" && (!st.filter || st.filter === "map") && st.arch) Object.entries(st.arch).forEach(([k, v]) => { if (v && k !== "pb" && k !== "pbv") p.set(k, v); });

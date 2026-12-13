@@ -106,7 +106,7 @@ export function findings(main, m, go) {
       "Incident assessments: a guard or standing rule that failed on an incident's own evidence. The same rule failing in two incidents is two findings, because each needs its own fix.",
       "Digital twin: one finding per root weakness behind attacks the twin did not stop, plus one per guard that is ready to connect to VietCEX systems.",
       "Missing evidence is not listed here. It is counted apart as a coverage gap on the dashboard.",
-      "Code-scanner warnings appear only when they sit on a route to a critical asset: Infinite Security joins each warning to the route map and sets the rest aside. The illustrative SAST and SARIF records in the hot-wallet case are separate from these counts. No live scanner feed is connected.",
+      "Code-scanner warnings appear only when they sit on a route to a critical asset: Infinite Security joins each warning to the route map and sets the rest aside. The SAST and SARIF records in the hot-wallet case are separate from these counts. No live scanner feed is connected.",
     ].forEach((t) => ul.appendChild(el("li", null, t)));
     d.appendChild(ul);
   }));
