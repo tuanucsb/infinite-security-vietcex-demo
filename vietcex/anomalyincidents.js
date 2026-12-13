@@ -1,3 +1,4 @@
+import { anomalyGraph } from "./evidence.js";
 import { el, btn } from "./util.js";
 import { disclosure } from "./product.js";
 import { panel, table } from "./ui.js";
@@ -26,7 +27,7 @@ function detail(c) {
     ? `The account created at least ${c.threshold.created_per_window} distinct intents in each window.`
     : `The non-customer edit-rate score reached ${c.score}, above the ${c.threshold.cusum} CUSUM threshold. The score measures the change in rate.`;
   d.append(
-    el("p", null, explanation),
+    el("p", null, explanation), anomalyGraph(c),
     table(["Window", "New intents", "Non-customer edits", "Total observations"], c.windows.map((w) => [
       range(w), String(w.created), String(w.non_customer_edits), String(w.total),
     ])),

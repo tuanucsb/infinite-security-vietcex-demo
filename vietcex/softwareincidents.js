@@ -1,4 +1,4 @@
-import { inputEvidence } from "./evidence.js";
+import { inputEvidence, softwareGraph } from "./evidence.js";
 import { el, btn, clear } from "./util.js";
 import { PUBLIC } from "./mode.js";
 import { disclosure } from "./product.js";
@@ -46,7 +46,9 @@ export function softwareQueue(box, m, go, manage, selected) {
     for (const s of c.signals) card.append(el("p", null, s.description), el("p", "vx-small vx-muted", `${s.id} · ${stamp(s.observed_at)} · generated scenario signal`));
     card.append(el("p", null, c.uncertainty), el("h3", "vx-h3", "Next action"), el("p", null, c.next_action));
     card.append(el("h3", "vx-h3", "Linked findings"));
-    card.appendChild(table(["Finding", "Source", "Status"], t.findings.filter((f) => c.finding_ids.includes(f.id)).map((f) => [`${f.title} · ${f.id}`, f.advisory_id || f.provider_finding_id || f.kind, words(f.status)])));
+    card.appendChild(table(["Finding", "Source", "Status"], t.findings.filter((f) => c.finding_ids.includes(f.id)).map((f) => [disclosure(`${f.title} · ${f.id}`, (d) => {
+      d.append(softwareGraph(f, t, names([f.asset_id])), el("p", null, f.action));
+    }), f.advisory_id || f.provider_finding_id || f.kind, words(f.status)])));
     if (c.patch_ids.length) {
       card.appendChild(el("h3", "vx-h3", "Patch work"));
       card.appendChild(table(["Job", "Package", "State", "Evidence"], t.patches.filter((p) => c.patch_ids.includes(p.id)).map((p) => [p.id, `${p.package}: ${p.from_version} → ${p.target_version}`, words(p.status), p.evidence])));
@@ -106,10 +108,11 @@ export function softwareFindings(main, tracker) {
     body.appendChild(el("p", "vx-small", "Select a finding for its recommended action. A finding can require remediation without an associated incident."));
     const assets = new Map(tracker.assets.map(a => [a.id, a.hostname]));
     for (const f of tracker.findings) {
-      const item = disclosure(`${f.priority} · ${f.title} · ${assets.get(f.asset_id) || f.asset_id}`, (d) => {
+      const item = disclosure(`${f.priority} · ${f.title.replace(" :", ":")} · ${assets.get(f.asset_id) || f.asset_id}`, (d) => {
         d.append(el("p", "vx-small vx-muted", [f.id, f.advisory_id || f.provider_finding_id || words(f.kind), words(f.status), words(f.disposition)].join(" · ")),
           el("p", "vx-small", [f.service, f.owner, f.source, f.evidence_state].filter(Boolean).join(" · ")),
           el("p", null, f.action));
+        d.appendChild(softwareGraph(f, tracker, assets.get(f.asset_id) || f.service));
         if (f.applicability) d.appendChild(el("p", "vx-small", f.applicability));
         if (!f.incident_ids.length) d.appendChild(el("p", "vx-small", "No incident linked to this finding."));
         for (const id of f.incident_ids) {

@@ -1,3 +1,4 @@
+import { controlGraph } from "./evidence.js";
 import { S } from "./state.js";
 import { request } from "./api.js";
 import { el, btn, clear, pageHead, announce, tabs } from "./util.js";
@@ -105,7 +106,7 @@ export function findings(main, m, go) {
       "Incident assessments: a guard or standing rule that failed on an incident's own evidence. The same rule failing in two incidents is two findings, because each needs its own fix.",
       "Digital twin: one finding per root weakness behind attacks the twin did not stop, plus one per guard that is ready to connect to VietCEX systems.",
       "Missing evidence is not listed here. It is counted apart as a coverage gap on the dashboard.",
-      "Code-scanner warnings appear only when they sit on a route to a critical asset: Infinite Security joins each warning to the route map and sets the rest aside. The illustrative SAST and SARIF records in the source guide are separate from these counts. No live scanner feed is connected.",
+      "Code-scanner warnings appear only when they sit on a route to a critical asset: Infinite Security joins each warning to the route map and sets the rest aside. The illustrative SAST and SARIF records in the hot-wallet case are separate from these counts. No live scanner feed is connected.",
     ].forEach((t) => ul.appendChild(el("li", null, t)));
     d.appendChild(ul);
   }));
@@ -131,6 +132,7 @@ export function findings(main, m, go) {
     row.append(pill(f.severity), badge(f.status), el("span", "vx-small", `Owner: ${f.owner}`), hint("Severity basis", "A remediation priority set from the affected control and what it protects. It is not a CVE or CVSS rating."));
     detail.appendChild(row);
     detail.append(el("h3", "vx-h3", "What it means"), el("p", null, f.meaning));
+    detail.appendChild(controlGraph(f));
     detail.append(el("h3", "vx-h3", "How to fix it"), el("p", null, f.remediation));
     detail.append(el("h3", "vx-h3", "What proves the fix"), el("p", null, f.verification));
     detail.append(el("p", "vx-small", `Recommended team: ${f.suggested_owner}`));
