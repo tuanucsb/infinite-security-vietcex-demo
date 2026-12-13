@@ -4,8 +4,8 @@ Infinite Security connects the security investments you already have, understand
 
 [About Infinite Security and the Phase 4 diagram](readme.html) · [Data sources](readme.html#inputs)
 
-A read-only security operations workspace for VietCEX, a fictional Vietnamese crypto exchange. All data is synthetic. Every result was computed by the engine when this release was built. Approvals and every other change are switched off.
+A read-only security operations workspace for VietCEX, a fictional Vietnamese crypto exchange. All data is synthetic. The $10B wallet simulator runs in the browser. The six-month estimates and savings use synthetic assumptions. Board comparisons can be saved locally. No exchange actions are enabled.
 
 The digital twin's results are simulations on a model, not tests of deployed controls. Its reference scenarios are authored test cases, not a prevention rate.
 
-`release.json` lists the release version, the build time and the SHA-256 digest of every file.
+`release.json` identifies the current dashboard and its SHA-256 digest.
