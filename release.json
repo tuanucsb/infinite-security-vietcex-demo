@@ -1,7 +1,7 @@
 {
   "name": "Infinite Security · VietCEX public release",
-  "version": "2026-12-13.s23.1",
-  "built_at": "2026-12-13T03:11:43+00:00",
+  "version": "2026-12-13.s24",
+  "built_at": "2026-12-13T23:53:58+00:00",
   "data_as_of": "2026-12-13 03:11 UTC",
   "snapshot_scope": {
     "inputs": "synthetic",
@@ -9,8 +9,8 @@
     "software_inventory": "synthetic reference estate"
   },
   "files": {
-    "index.html": "3521cd8ab31c8c4b067a0af6cd28eb1839eee969c4e1519f0cd4a58e2c2bd773",
-    "readme.html": "e0f097973975c438c8d0eed3af8b0dcadc0675722ffe946eebd863c8163c116f",
+    "index.html": "cea11ce7bf896d49cb39b3ae5ebad35afca2d62d5889638aa836ffe103ab825d",
+    "readme.html": "288b60b9095eee04cb944f424c23648b956c017b5b4b53c1764b5c8cb33410fe",
     "README.md": "67dabe36dbfe4d9fd6024689acf9288621f71557c1964be7ebdecb7773ddb05d",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   }
