@@ -2,12 +2,12 @@
 <html lang="en" data-vx-mode="public">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8kRAQifDzVRCM5Cc6Wpzzi8cEP4F6QK82aFyPjKTbhw='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZOk6A18yPHDf2NHIGy41NfQt/6ugihJgwDUQfIKyk5s='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Infinite Security · VietCEX V3.1</title>
+  <title>Infinite Security · VietCEX V4.1</title>
   
 
 
@@ -4693,7 +4693,7 @@ body.vx{--v3-blue:#095acb;--v3-purple:#6b49bf;--v3-green:#007761;--v3-red:#b7284
  .vx .desk31 .s24-jump{display:flex;gap:14px}
  .vx .desk31 .s24-jump .d-tab{min-width:max-content}
 }
-/* COO overview shares V3.1 typography, theme colors and focus behavior. */
+/* COO overview shares V4.1 typography, theme colors and focus behavior. */
 .vx .ops31 .d-hero{background:radial-gradient(ellipse 43% 175% at 79% 112%,#135c70aa,transparent),linear-gradient(108deg,#10223f 15%,#163260 83%)}
 .vx .ops31 .d-hero:after{content:"";width:51%;position:absolute;right:0;inset-block:0;z-index:-1;background:repeating-radial-gradient(ellipse at 76% 265%,transparent 0 18px,#96d7fc29 19px 20px);mask-image:linear-gradient(90deg,transparent,#000)}
 .vx .ops31 .ex-metric[data-tone=amber]{--signal:var(--amber)}
@@ -5132,7 +5132,7 @@ main:has(>.jr[data-open=true])>:not(.jr,.meta,.d-top,footer){display:none!import
 
 .vx .v3-context .jr-entry{margin:0;display:inline-flex;align-items:center}
 .vx .v3-context .jr-entry button{font-size:12px;min-height:32px;padding:6px 10px}
-/* V3.1 incident queue and decision briefs */
+/* V4.1 incident queue and decision briefs */
 .vx main:is(.ix-queue,.ix-case){
  --ix-line:1px solid var(--v3-rule);--ix-tint:color-mix(in srgb,var(--v3-blue) 8%,var(--v3-paper));
  width:100%;max-width:1440px;min-width:0;gap:12px;color:var(--v3-ink);font-variant-numeric:tabular-nums;
@@ -5276,7 +5276,7 @@ main:has(>.jr[data-open=true])>:not(.jr,.meta,.d-top,footer){display:none!import
  .vx .ix-queue .vx-tabpanel[data-workspace=live] .ix-count{margin-top:0!important}
  .vx .ix-case .vx-workspace-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-/* Private V3.1 finding register. Colors follow the active dashboard theme. */
+/* Private V4.1 finding register. Colors follow the active dashboard theme. */
 .vx main.fr-desk{
  --fr-rule:1px solid var(--v3-rule);--fr-wash:color-mix(in srgb,var(--v3-blue) 8%,var(--v3-paper));
  max-width:1440px;width:100%;min-width:0;color:var(--v3-ink);font:400 15px/1.45 var(--body);font-variant-numeric:tabular-nums
@@ -6121,7 +6121,110 @@ main:has(>.jr[data-open=true])>:not(.jr,.meta,.d-top,footer){display:none!import
 }
 @media print{.vx .px-panel{break-inside:avoid}}
 
-</style><meta name="vietcex-review" content="V3.1"></head>
+/* Shared tokens are inherited from the public light and dark themes. */
+.vx .r41{font:400 14px/1.46 var(--body);color:var(--v3-ink);margin:13px 0;min-width:0;overflow-wrap:anywhere}
+.vx .r41 *{box-sizing:border-box;min-width:0}
+.vx .r41 p,.vx .r41-owner p{margin:0;color:var(--v3-muted);font:400 14px/1.45 var(--body);max-width:none}
+.vx .r41 h2,.vx .r41-summary h2{font:720 19px/1.25 var(--display);letter-spacing:-.02em;color:var(--v3-ink);margin:0}
+.vx .r41-link,.vx .r41-action{font:650 14px/1.35 var(--body);color:var(--v3-blue);text-decoration:none;display:inline-block;padding:5px 0}
+.vx .r41-link:hover,.vx .r41-action:hover{text-decoration:underline}
+.vx .r41-label{font:680 11px/1.35 var(--body);letter-spacing:.065em;text-transform:uppercase;color:var(--v3-muted)}
+.vx .r41-between,.vx .r41-owner,.vx .r41-controls,.vx .r41-tours,.vx .r41-caption{display:flex;align-items:center;justify-content:space-between;gap:5px 15px;flex-wrap:wrap}
+.vx .r41-tours{justify-content:flex-start;margin:7px 4px;gap:0 20px}
+.vx .r41-summary{margin:7px 0 12px;padding:15px 17px 9px}
+.vx .r41-summary .px-tiles{gap:9px;margin-top:10px}
+.vx .r41-summary .px-tile{gap:2px;padding:10px 12px}
+.vx .r41-summary .px-tile strong{font-variant-numeric:tabular-nums;font-size:21px}
+.vx .r41-summary .px-tile:nth-child(3) strong{color:var(--v3-green)}
+.vx .r41-summary .px-tile p{font-size:13.5px;line-height:1.4;margin-bottom:3px}
+.vx .r41-owner{margin-top:7px}
+.vx .r41-summary~.jr[data-open=false]{display:none}
+.vx .desk31:has(.r41-start) .jr[data-open=false]{display:none}
+.vx .r41-path,.vx .r41-guide,.vx section.r41-coverage,.vx .r41-more{background:var(--v3-paper);border:1px solid var(--v3-rule);border-radius:14px;padding:16px 18px}
+.vx .r41-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:15px 0 12px}
+.vx .r41-step{--accent:var(--v3-blue);position:relative;display:grid;grid-template-columns:27px 1fr;align-items:center;gap:4px;text-align:left;padding:11px 9px;border:1px solid var(--v3-rule);border-radius:10px;background:var(--v3-soft);font:500 13px/1.32 var(--body);color:var(--v3-muted);cursor:pointer}
+.vx .r41-step:nth-child(1){--accent:var(--v3-purple)}
+.vx .r41-step:nth-child(3),.vx .r41-step:nth-child(5){--accent:var(--v3-green)}
+.vx .r41-step:nth-child(4){--accent:var(--v3-orange)}
+.vx .r41-step:not(:last-child):after{content:"→";position:absolute;right:-18px;color:var(--v3-muted);font-size:16px;top:calc(50% - 11px)}
+.vx .r41-step[aria-pressed=true],.vx .r41-step:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--v3-paper)}
+.vx .r41-icon{width:24px;color:var(--accent)}
+.vx .r41-icon svg{width:22px;display:block}
+.vx .r41-step strong{color:var(--v3-ink);font-size:14px}
+.vx .r41-step span{grid-column:1/-1}
+.vx .r41-caption{background:var(--v3-soft);border-radius:8px;padding:9px 12px}
+.vx .r41-caption p{flex:1 1 420px}
+.vx .r41-more{padding:0 16px}
+.vx .r41-more>summary{font-weight:650;cursor:pointer;padding:13px 0;color:var(--v3-blue)}
+.vx .r41-more[open]{padding-bottom:14px}
+.vx .r41-three,.vx .r41-outputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.vx .r41-three>*,.vx .r41-outputs>*{border-radius:9px;background:var(--v3-soft);color:var(--v3-ink);text-decoration:none;padding:12px}
+.vx .r41-three strong,.vx .r41-outputs strong{display:block;margin:4px 0}
+.vx .r41-outputs strong{font:700 20px var(--display);font-variant-numeric:tabular-nums}
+.vx .r41-three a:hover strong{text-decoration:underline}
+.vx .r41-three a strong{color:var(--v3-blue)}
+.vx .r41-controls{justify-content:flex-start;gap:7px}
+.vx .r41-action{background:#184fb8;padding:8px 14px;color:white;border-radius:8px}
+.vx .r41-guide{border-left:4px solid var(--v3-blue);margin-top:0}
+.vx .r41-guide p,.vx .r41-risk .r41-between{margin-top:8px}
+.vx .r41-risk p{margin:8px 0 12px}
+.vx .r41-risk li{margin:6px 0}
+.vx .r41-segments{display:grid;grid-template-columns:34fr 4fr 13fr;gap:3px;border-radius:7px;overflow:hidden;margin-top:12px}
+.vx .r41-segments>*{text-align:center;color:#fff;background:#255bbe;padding:3px;font-weight:700}
+.vx .r41-segments>:nth-child(2){background:#6a44ad}
+.vx .r41-segments>:last-child{background:#007566}
+.vx .r41-coverlink{display:flex;gap:10px}
+.vx .r41-coverlink>strong{font-size:22px;flex:none;overflow-wrap:normal}
+.vx .r41-coverlink:nth-child(2)>strong{color:var(--v3-purple)}
+.vx .r41-coverlink:last-child>strong{color:var(--v3-green)}
+.vx .px-tabs{flex-wrap:wrap;flex-shrink:1;min-width:0}
+.vx .r41 :is(a,button,summary):focus-visible,.vx .px-chip:focus-visible,.vx .r41-start:focus-visible{outline:3px solid var(--v3-blue);outline-offset:3px}
+.vx .r41-start:focus-visible{outline-color:white}
+.vx .r41-more .px-closed{margin:6px 0;border:0;padding:10px 0}
+@media(max-width:1150px){
+.vx .r41-step{grid-template-columns:1fr}
+.vx .r41-stages{gap:12px}
+.vx .r41-step:not(:last-child):after{right:-13px;font-size:12px}
+}
+@media(max-width:870px){
+.vx .r41-stages,.vx .r41-three{grid-template-columns:1fr}
+.vx .r41-step{grid-template-columns:26px 1fr 1fr;min-height:46px}
+.vx .r41-step span{grid-column:auto;text-align:right}
+.vx .r41-step:not(:last-child):after{content:"↓";left:15px;top:auto;bottom:-14px}
+.vx .r41-summary .px-tiles{grid-template-columns:1fr 1fr}
+.vx .r41-summary .px-tile strong{font-size:18px}
+.vx .r41-summary .px-tile{padding:9px}
+.vx .r41-tours{gap:0 12px}
+.vx .r41-tours .r41-label{width:100%}
+.vx .r41-link{padding:8px 0}
+.vx .r41-outputs{grid-template-columns:1fr}
+.vx .r41-outputs>*{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vx .r41-path,.vx section.r41-coverage,.vx .r41-guide{padding:12px}
+.vx .r41-more .r41-coverage{padding:0;border:0}
+.vx .px-chip{min-height:38px}
+}
+@media(max-width:380px){.vx .r41-summary .px-tiles{grid-template-columns:1fr}.vx .r41-step{grid-template-columns:22px 1fr}.vx .r41-step span{grid-column:2;text-align:left}}
+.vx main:has(>.r41-guide)>.jr[data-open=false]{display:none}
+.vx .r41-guide:focus{outline:none}
+.vx .r41-guide.r41-pin{position:sticky;top:8px;z-index:20;box-shadow:0 6px 22px rgba(10,25,60,.22)}
+@media(min-width:871px){.vx .r41-guide{position:sticky;top:8px;z-index:20;box-shadow:0 6px 22px rgba(10,25,60,.14)}}
+html:has(.r41-guide){scroll-padding-top:160px}
+.vx section.r41-coverage{margin-bottom:14px}
+.vx .px-panel+section,.vx .px-panel+div{margin-top:14px}
+@media(min-width:1160px){
+ .vx .desk31 .d-hero:has(.r41-start){padding-block:13px}
+ .vx .r41-summary{padding-block:11px 5px}
+ .vx .r41-summary .px-tiles{margin-top:7px}
+ .vx .r41-summary .px-tile{padding:8px 11px}
+ .vx .r41-owner{margin-top:3px}
+ .vx .r41-tours{margin-block:4px}
+ .vx .r41-path{padding:13px 16px}
+ .vx .r41-stages{margin:11px 0}
+ .vx .r41-step{padding-block:9px}
+}
+@media(min-width:871px){.vx main :is(th,td){overflow-wrap:break-word;word-break:normal}}
+
+</style><meta name="vietcex-review" content="V4.1"></head>
 <body class="vx">
   <a class="vx-skip" href="#vx-main">Skip to the page</a>
   <header class="vx-top">
@@ -6180,6 +6283,6 @@ main:has(>.jr[data-open=true])>:not(.jr,.meta,.d-top,footer){display:none!import
   </dialog>
 
   <div id="vx-announce" class="visually-hidden" aria-live="polite"></div>
-  <script src="main-f244404227c3cd54.js" integrity="sha256-8kRAQifDzVRCM5Cc6Wpzzi8cEP4F6QK82aFyPjKTbhw="></script>
+  <script src="main-64e93a035f323c70.js" integrity="sha256-ZOk6A18yPHDf2NHIGy41NfQt/6ugihJgwDUQfIKyk5s="></script>
 </body>
 </html>
