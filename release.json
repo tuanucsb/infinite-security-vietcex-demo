@@ -1,17 +1,22 @@
 {
-  "name": "Infinite Security · VietCEX public release",
-  "version": "2026-12-13.s24",
-  "built_at": "2026-12-13T23:53:58+00:00",
+  "name": "Infinite Security · VietCEX",
+  "version": "2026-12-16.v3.1",
+  "built_at": "2026-12-16T17:27:28+00:00",
   "data_as_of": "2026-12-13 03:11 UTC",
-  "snapshot_scope": {
-    "inputs": "synthetic",
-    "saved_workflow": false,
-    "software_inventory": "synthetic reference estate"
-  },
   "files": {
-    "index.html": "cea11ce7bf896d49cb39b3ae5ebad35afca2d62d5889638aa836ffe103ab825d",
-    "readme.html": "288b60b9095eee04cb944f424c23648b956c017b5b4b53c1764b5c8cb33410fe",
-    "README.md": "67dabe36dbfe4d9fd6024689acf9288621f71557c1964be7ebdecb7773ddb05d",
-    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "091552f93da32a46.woff2": "091552f93da32a46cebd62b9ab8d4c739447ebcebc81faa05e636a7dc790cb60",
+    "2c32b9b3ee358c11.woff2": "2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4",
+    "587435ca9d90732b.woff2": "587435ca9d90732b8c1ce4958222c6ad3ade2b875500188e1d318efbcb61f4c5",
+    "85f55a58a31e61a2.woff2": "85f55a58a31e61a2e19e8bb25fed503181bf2a6b4cab76c589992cfaac377447",
+    "9c38cb2d0d2d93c1.woff2": "9c38cb2d0d2d93c1ee6e21fa78db76f13ea7e15e15cc64214c7ca89b6aaa35c4",
+    "README.md": "457cb570c1c7a54781e398d13add1f5cbfdbb65b7af8522e30e426ab7d591e94",
+    "a22c997a894377f3.woff2": "a22c997a894377f36d81c904163e0c05fbbcd32f0ca2e7beedb86b39be1296a1",
+    "bf6aa2f7b9a411fe.woff2": "bf6aa2f7b9a411fe5f7e489ad2b54b69594ccb656f54b3abacca2b69a945384d",
+    "d44eb1936043a560.woff2": "d44eb1936043a56038eb02dd70b243f379bef65783f94ec12f277550720411f1",
+    "ea16948d4a91b772.woff2": "ea16948d4a91b77221f119ad27d4ac7a7581c98cf990712047f89a531a49ef28",
+    "ed3571ea9ff752f1.woff2": "ed3571ea9ff752f1c846f1c9ad2b0006de42f478a2db9163a74db0729a4eb281",
+    "index.html": "221b905a7dd1866dc9800fa0561d951b90c7a319996f6fa8d0aa91834d73d853",
+    "main-f244404227c3cd54.js": "f244404227c3cd544233909ce96a73ce2f1c10fe05e902bcd9a1723e32936e1c"
   }
 }
